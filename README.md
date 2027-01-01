@@ -2,6 +2,8 @@
 
 Free, privacy-first, mobile-friendly developer tools. No registration, analytics, backend, or runtime dependencies.
 
+**[Open the live toolkit](https://pushoff.github.io/pushoff-toolkit/)** · [Source and issues](https://github.com/PushOff/pushoff-toolkit/issues)
+
 ## Tools
 
 | Tool | Features |
@@ -43,7 +45,7 @@ The site uses plain HTML, CSS and JavaScript modules; no dependency installation
 node --test
 ```
 
-Use Node.js 20 or newer. Tests cover transformations, validation failures, Unicode, random-generator constraints and color/diff conversions. Browser rendering and clipboard permissions should also be checked manually.
+Use Node.js 20 or newer. [GitHub Actions](https://github.com/PushOff/pushoff-toolkit/actions/workflows/test.yml) also runs the test suite on pushes to `main` and pull requests. Tests cover transformations, validation failures, Unicode, random-generator constraints and color/diff conversions. Browser rendering and clipboard permissions should also be checked manually.
 
 ## Contributing
 
