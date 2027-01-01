@@ -1,6 +1,6 @@
 # PushOff Toolkit Desktop
 
-The same 12 tools and eight languages, packaged as a local Electron application. No server, no account, no network requests from the renderer. Explicit GitHub documentation links open your browser.
+The same 12 tools (including Smart Diagnostics) and eight languages, packaged as a local Electron application. No server, no account, no network requests from the renderer. Explicit GitHub documentation links open your browser.
 
 ## Downloads
 

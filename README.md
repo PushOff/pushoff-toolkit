@@ -29,9 +29,36 @@ The interface is available in eight languages: English, Русский (Russian)
 | JWT Decoder | Inspect compact JWT header and JSON payload locally, without signature verification or claims validation. |
 | URL Encoder | Encode/decode URL components; optional form mode for spaces. |
 | Unix Time | Convert Unix seconds or milliseconds to ISO UTC and ISO dates with explicit timezones to Unix time. |
-| Privacy Scanner | Mask common secrets, email addresses, IPv4 addresses and potential payment-card numbers by category. |
-| Tool Chains | Run up to eight ordered transformations, including JSON, Base64, URL, JWT inspection, redaction and whitespace cleanup. |
-| Bug Report Builder | Create structured Markdown with automated redaction and local copying. |
+| Privacy Scanner | Local file import, built-in redaction and bounded custom field/prefix rules. |
+| Tool Chains | Run up to eight ordered transformations; save locally or exchange JSON recipes containing only operation IDs. |
+| Smart Diagnostics | Import evidence and generate GitHub Markdown, Jira plain text, AI debug Markdown, diagnostic JSON and privacy-count JSON. |
+
+## Smart Diagnostics workflow (v0.5.0)
+
+1. Import a local UTF-8 LOG, JSON, ENV, HAR or TXT file (maximum 2 MiB; text 250,000 characters). A HAR imports a limited request summary containing standard HTTP methods, numeric response status, duration and size, **never** URLs, cookies, headers or request/response bodies. Import replaces the selected input.
+2. Configure optional custom rules in the scanner or diagnostics panel: one `key:MY_FIELD` or `prefix:demo_` per line. Use names or prefixes, not actual secrets. Up to 20 rules; arbitrary regex and executable code are not supported. Rules are session-only.
+3. Build an ordered chain if necessary (for example Base64 decode → JSON format → redact). Save one recipe locally or export/import its JSON. An exported recipe contains only schema version and allowlisted operation IDs, not user data, custom rules, input, filenames or results. Import never runs it automatically.
+4. Fill reproduction steps, expected and actual behavior, optional repository/version, stack trace, code locations, minimal example, constraints, verification and acceptance criteria. Optionally apply the current chain to logs before final scanning.
+5. Choose GitHub Markdown, Jira plain text, AI Debug Markdown, machine-readable JSON or privacy-count JSON. Review and copy/download the report explicitly. Export headings are standardized in English; UI remains localized. Nothing is posted to any service.
+
+## Command-line edition
+
+Requires Node.js 20+; no runtime dependencies. From the repository directory:
+
+```sh
+node cli/pushoff.mjs --help
+node cli/pushoff.mjs scan --file demo.log
+node cli/pushoff.mjs recipe --steps base64.decode,redact > recipe.json
+node cli/pushoff.mjs chain --recipe recipe.json --file demo.txt
+node cli/pushoff.mjs report --format ai --file demo.log > report.md
+node cli/pushoff.mjs report --format github < report-fields.json
+```
+
+The optional `--rules rules.txt` loads field/prefix rules; `report --recipe recipe.json` transforms logs before redaction. Report JSON input fields are title, repository, environment, repro, expected, actual, logs, stack, files, minimal, constraints, verification and acceptance (all strings). The CLI never submits reports or runs verification commands. Review output before sharing; chain output may contain unredacted data.
+
+## Security
+
+Read [SECURITY.md](SECURITY.md) for the threat model, limitations, and responsible disclosure. [Security analysis](https://github.com/PushOff/pushoff-toolkit/actions/workflows/security.yml) runs GitHub CodeQL and checks desktop npm advisory metadata. No independent human audit or certification has been completed.
 
 ## Run locally
 
@@ -47,7 +74,7 @@ Open <http://localhost:8000>. A modern browser is required. Public deployments s
 
 ## Privacy and limitations
 
-- All transformations happen in the browser. The app does not transmit tool inputs, use cookies, or keep input history in local storage. Only the language preference is stored in local storage; the service worker caches public site assets for offline use. Hosting providers may still log normal page requests.
+- All transformations happen in the browser. The app does not transmit tool inputs, use cookies, or keep input history in local storage. Only the language preference and a deliberately saved allowlisted recipe are stored in local storage; the service worker caches public site assets for offline use. Hosting providers may still log normal page requests.
 - Tool inputs and outputs stay in tab memory until cleared or the page is reloaded; the system clipboard can retain copied content. Avoid entering sensitive production data on a shared device.
 - JSON formatting uses JavaScript's JSON parser: large integers can lose precision, and duplicate keys retain only the last value. It is not a lossless formatter.
 - Base64 is reversible encoding, not encryption. Decoding only handles valid UTF-8 text.
@@ -70,7 +97,7 @@ node scripts/build-portable.mjs
 node --test
 ```
 
-Use Node.js 20 or newer. [GitHub Actions](https://github.com/PushOff/pushoff-toolkit/actions/workflows/test.yml) also runs the test suite on pushes to `main` and pull requests. Tests cover transformations, validation failures, Unicode, random-generator constraints, color/diff conversions, new tools, translation keys, manifest assets and the service worker's cache policy. The suite also checks privacy redaction, ordered workflows and deterministic portable HTML. Desktop CI includes a renderer smoke test; browser rendering and clipboard permissions should also be checked manually.
+Use Node.js 20 or newer. [GitHub Actions](https://github.com/PushOff/pushoff-toolkit/actions/workflows/test.yml) also runs the test suite on pushes to `main` and pull requests. Tests cover transformations, validation failures, Unicode, random-generator constraints, color/diff conversions, new tools, translation keys, manifest assets and the service worker's cache policy. The suite also checks custom redaction, file safety, recipe boundaries, five diagnostic exports, CLI behavior and deterministic portable HTML. Desktop CI includes a renderer smoke test; browser rendering and clipboard permissions should also be checked manually.
 
 ## Contributing
 

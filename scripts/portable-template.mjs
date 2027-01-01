@@ -1,7 +1,7 @@
 // Deterministic, dependency-free single-file edition.
 export function buildPortable(files, hash) {
   files = Object.fromEntries(Object.entries(files).map(([name,value]) => [name,value.replace(/\r\n?/g, '\n')]));
-  const script = ['lib/tools.mjs','lib/i18n.mjs','lib/workflows.mjs','app.mjs']
+  const script = ['lib/tools.mjs','lib/i18n.mjs','lib/workflows.mjs','lib/diagnostics.mjs','app.mjs']
     .map(name => files[name].replace(/^import\s+[\s\S]*?\s+from\s+['"][^'"]+['"];\s*/gm,'').replace(/^export\s+/gm,'')).join('\n');
   const css = files['styles.css'];
   if (/<\/script/i.test(script) || /<\/style/i.test(css)) throw new Error('Unsafe closing tag in bundle.');

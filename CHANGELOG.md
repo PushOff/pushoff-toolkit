@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2027-01-02
+
+- Added integrated Smart Diagnostics with file import (LOG, JSON, ENV, TXT and minimized HAR), optional log transformation and five report exports: GitHub, Jira, AI Debug, machine-readable JSON and privacy summary.
+- Added safe custom key/prefix rules, recipe-only local save/load/forget and JSON import/export.
+- Added dependency-free Node.js CLI and tests covering redaction, file projection, recipe validation, report exports and CLI errors.
+- Updated all eight UI locales, offline shell and desktop smoke checks.
+- Added CodeQL, npm advisory audit, dependency update configuration and security policy. Independent human review remains outstanding.
+
 ## 0.4.0 — 2027-01-01
 
 - Added local Privacy Scanner, ordered Tool Chains, and Markdown Bug Report Builder with automatic heuristic redaction.

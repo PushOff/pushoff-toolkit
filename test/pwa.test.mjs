@@ -75,7 +75,7 @@ test('Service worker precaches the app, cleans only its own old caches, and igno
     },
     caches: {
       async open() { return cache; },
-      async keys() { return ['other-app', 'pushoff-toolkit-shell-old', 'pushoff-toolkit-shell-v0.4.0']; },
+      async keys() { return ['other-app', 'pushoff-toolkit-shell-old', 'pushoff-toolkit-shell-v0.5.0']; },
       async delete(key) { deleted.push(key); }
     },
     async fetch() { throw new Error('No network during test'); }
@@ -84,7 +84,7 @@ test('Service worker precaches the app, cleans only its own old caches, and igno
   let pending;
   listeners.get('install')({waitUntil(promise) { pending = promise; }});
   await pending;
-  assert.equal(downloaded.length, 12);
+  assert.equal(downloaded.length, 13);
   for (const url of downloaded) {
     assert.ok(url.startsWith(scope));
     const relative = url.slice(scope.length) || 'index.html';

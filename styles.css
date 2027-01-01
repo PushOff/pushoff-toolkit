@@ -175,3 +175,15 @@ textarea.short { min-height: 110px; }
 @media (max-width: 560px) { .report-grid { grid-template-columns: minmax(0,1fr); } .chain-row select { flex-basis: 100%; } .chain-controls { margin-left: auto; } .edition-link { flex: 1 1 100%; justify-content: center; } }
 @media (max-width: 340px) { .tool-nav { grid-template-columns: minmax(0,1fr); } .header-actions { width: 100%; } .panel-head button { white-space: normal; } }
 html[data-portable="true"] .edition-links, html[data-portable="true"] .install-help { display: none; }
+
+/* Diagnostics: local import, compact expandable configuration, readable report controls. */
+.file-field input[type="file"] { width: 100%; max-width: 100%; color: var(--muted); font-size: 15px; border: 1px solid var(--line); padding: 8px; border-radius: 8px; background: var(--surface); }
+.file-field input[type="file"]::file-selector-button { font: inherit; color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: 8px; margin-right: 8px; border-radius: 5px; cursor: pointer; }
+.import-hint { border: 0; padding: 0; margin: -5px 0 16px; }
+.settings-details { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+.settings-details summary { font-weight: 650; color: var(--text); cursor: pointer; min-height: 28px; overflow-wrap: anywhere; }
+.settings-details[open] summary { margin-bottom: 12px; }
+.settings-details .actions { margin-bottom: 12px; }
+.settings-details textarea { min-height: 110px; }
+#report-format { width: 100%; }
+#report-output { min-height: clamp(240px, 42vh, 620px); }

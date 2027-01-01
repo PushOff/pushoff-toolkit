@@ -1,7 +1,7 @@
 {
   "name": "pushoff-toolkit-desktop",
   "productName": "PushOff Toolkit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Offline privacy-first developer toolkit",
   "main": "main.cjs",
   "private": true,

@@ -8,7 +8,7 @@ import { buildPortable } from '../scripts/portable-template.mjs';
 test('Portable HTML matches deterministic build, parses and has correct CSP hashes', () => {
   const read = name => readFileSync(new URL('../'+name,import.meta.url),'utf8');
   const hash = value => createHash('sha256').update(value).digest('base64');
-  const files = Object.fromEntries(['index.html','styles.css','app.mjs','lib/tools.mjs','lib/i18n.mjs','lib/workflows.mjs'].map(name => [name,read(name)]));
+  const files = Object.fromEntries(['index.html','styles.css','app.mjs','lib/tools.mjs','lib/i18n.mjs','lib/workflows.mjs','lib/diagnostics.mjs'].map(name => [name,read(name)]));
   const html = read('portable.html');
   assert.equal(html,buildPortable(files,hash));
   assert.equal(html,buildPortable(Object.fromEntries(Object.entries(files).map(([key,value]) => [key,value.replace(/\n/g,'\r\n')])),hash));
