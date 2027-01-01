@@ -40,6 +40,13 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install --no-audit --no-fund
+      - name: Configure Chromium sandbox on the Linux CI runner
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          ELECTRON_RUN_AS_NODE=1 npm exec -- electron --version
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
       - name: Smoke test (Linux)
         if: runner.os == 'Linux'
         working-directory: desktop
