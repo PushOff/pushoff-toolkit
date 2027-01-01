@@ -1,2 +1,54 @@
-# pushoff-toolkit
-Free, privacy-first, mobile-friendly developer tools.
+# PushOff Toolkit
+
+Free, privacy-first, mobile-friendly developer tools. No registration, analytics, backend, or runtime dependencies.
+
+## Tools
+
+| Tool | Features |
+| --- | --- |
+| JSON Formatter | Validate, format with 2 or 4 spaces, or minify JSON. |
+| Base64 | Encode UTF-8 text, including Unicode; decode standard and URL-safe Base64. |
+| UUID Generator | Generate 1–50 random version 4 UUIDs. |
+| Password Generator | Choose character groups and a length of 12–128 using Web Crypto secure randomness. |
+| Text Diff | Line-level comparison with added/deleted lines; up to 1,000 lines per input. |
+| Color Converter | Convert HEX and decimal RGB colors to HEX, RGB and HSL. |
+
+## Run locally
+
+Clone the repository and serve it with any static HTTP server. For example:
+
+```sh
+git clone https://github.com/PushOff/pushoff-toolkit.git
+cd pushoff-toolkit
+python3 -m http.server 8000
+```
+
+Open <http://localhost:8000>. A modern browser is required. Public deployments should use HTTPS for clipboard and secure-randomness support.
+
+## Privacy and limitations
+
+- All transformations happen in the browser. The app does not transmit tool inputs, use cookies, or keep input history in local storage. Hosting providers may still log normal page requests.
+- Tool inputs and outputs stay in tab memory until cleared or the page is reloaded; the system clipboard can retain copied content. Avoid entering sensitive production data on a shared device.
+- JSON formatting uses JavaScript's JSON parser: large integers can lose precision, and duplicate keys retain only the last value. It is not a lossless formatter.
+- Base64 is reversible encoding, not encryption. Decoding only handles valid UTF-8 text.
+- Text Diff compares whole lines, treating CRLF and LF as equivalent. The output is not a patch. Text inputs are limited to 250,000 characters; diffs also have a 1,000-line limit per input.
+- Colors are solid RGB colors; transparency and named colors are not supported.
+- Password and UUID generation use Web Crypto without a Math.random fallback.
+
+## Development and testing
+
+The site uses plain HTML, CSS and JavaScript modules; no dependency installation or build is required.
+
+```sh
+node --test
+```
+
+Use Node.js 20 or newer. Tests cover transformations, validation failures, Unicode, random-generator constraints and color/diff conversions. Browser rendering and clipboard permissions should also be checked manually.
+
+## Contributing
+
+Bug reports, translations, accessibility improvements, additional test cases and focused features are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started. Please use synthetic examples rather than sharing passwords, tokens or personal data in issues.
+
+## License
+
+[MIT](LICENSE) © 2027 PushOff.
