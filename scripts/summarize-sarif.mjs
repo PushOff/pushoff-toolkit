@@ -12,6 +12,8 @@ for (const name of files) {
     total++;
     const rule = result.ruleId || 'unknown';
     counts[rule] = (counts[rule] || 0) + 1;
+    const loc = result.locations?.[0]?.physicalLocation;
+    if (loc) console.log(rule+' at '+(loc.artifactLocation?.uri || 'unknown')+':'+(loc.region?.startLine || '?'));
   }
 }
 console.log('CodeQL findings: '+total);

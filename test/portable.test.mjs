@@ -22,3 +22,11 @@ test('Portable HTML matches deterministic build, parses and has correct CSP hash
   assert.ok(!/<link[^>]+href=/.test(html));
   assert.ok(html.includes('data-portable="true"'));
 });
+
+test('Portable template inserts literal script content instead of interpreting replacement tokens', () => {
+  const read = name => readFileSync(new URL('../'+name,import.meta.url),'utf8');
+  const files = Object.fromEntries(['index.html','styles.css','app.mjs','lib/tools.mjs','lib/i18n.mjs','lib/workflows.mjs','lib/diagnostics.mjs'].map(name=>[name,read(name)]));
+  files['app.mjs'] += '\n// Literal replacement token: $&\n';
+  const result = buildPortable(files,value=>createHash('sha256').update(value).digest('base64'));
+  assert.ok(result.includes('// Literal replacement token: $&'));
+});

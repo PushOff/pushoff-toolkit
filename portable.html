@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Free, privacy-first developer tools that run locally in your browser.">
   <meta name="theme-color" content="#11181f">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AIbrcM21OfXyhpkPZPYPdGITVvTxbuAkAtNcS/muh40='; style-src 'sha256-Zyy9SaLDcxKPnepwwaDss/tLRj9SmNq8HtXI20vB+I4='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hCxxupqZfcUS6RtUzeXrSieY+n8OaLAwLy7Ih4pHsz4='; style-src 'sha256-Zyy9SaLDcxKPnepwwaDss/tLRj9SmNq8HtXI20vB+I4='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>PushOff Toolkit — Developer tools</title>
   <style>:root {
   color-scheme: dark;
@@ -2584,7 +2584,7 @@ function parseSecretRules(source = '') {
     return { kind: m[1], value: m[2] };
   });
 }
-function escapedRule(value) { return value.replace(/\./g, '\\.'); }
+function escapedRule(value) { return value.replace(/[.*+?^$\{\}()|[\]\\]/g, character => '\\' + character); }
 function redactText(input, options = {}) {
   let text = boundedText(input);
   const rules = parseSecretRules(options.rules ?? '');
