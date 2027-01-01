@@ -11,7 +11,7 @@
     "package": "electron-packager . PushOff-Toolkit --out=dist --overwrite --asar --prune=true"
   },
   "devDependencies": {
-    "electron": "44.13.4",
+    "electron": "45.8.2",
     "@electron/packager": "20.3.1"
   },
   "overrides": {
