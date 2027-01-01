@@ -4,7 +4,9 @@ import {
 } from './lib/tools.mjs';
 import { translate, translateError, detectLanguage, isSupportedLanguage } from './lib/i18n.mjs';
 
-import { redactText, runChain, CHAIN_STEPS, makeBugReport, REPORT_FIELDS } from './lib/workflows.mjs';
+import { redactText, runChain, CHAIN_STEPS, parseSecretRules } from './lib/workflows.mjs';
+
+import { MAX_IMPORT_BYTES, DIAGNOSTIC_FIELDS, buildDiagnosticReport, importDiagnostic, exportChainRecipe, importChainRecipe } from './lib/diagnostics.mjs';
 
 const $ = id => document.getElementById(id);
 const panels = [...document.querySelectorAll('.panel')];
@@ -58,6 +60,7 @@ function clearResult(tool) {
     $('color-swatch').setAttribute('aria-label', t('noColor'));
   }
   panel.querySelector('[data-action="copy"]').disabled = true;
+  if (tool === 'report') panel.querySelector('[data-action="download-report"]').disabled = true;
   setStatus(panel, '');
 }
 
@@ -65,6 +68,7 @@ function showText(tool, value, key, args = []) {
   const panel = $('panel-' + tool);
   outputElement(tool).value = value;
   panel.querySelector('[data-action="copy"]').disabled = false;
+  if (tool === 'report') panel.querySelector('[data-action="download-report"]').disabled = false;
   setStatus(panel, key, args);
 }
 
@@ -93,7 +97,65 @@ const stepLabels = {
   'url.encode': ['url','encode'], 'url.decode': ['url','decode'],
   'jwt.inspect': ['jwt'], redact: ['privacyTool'], trim: ['trimStep'], lines: ['linesStep']
 };
-const reportLabels = { title:'reportTitle', environment:'reportEnvironment', repro:'reportRepro', expected:'reportExpected', actual:'reportActual', logs:'reportLogs' };
+let sharedRules = '';
+const RECIPE_STORAGE = 'pushoff-chain-recipe-v1';
+function updateRules(value) {
+  sharedRules = value;
+  for (const id of ['privacy-rules','report-rules']) $(id).value = value;
+  for (const tool of ['privacy','chain','report']) clearResult(tool);
+}
+for (const id of ['privacy-rules','report-rules']) $(id).addEventListener('input', () => updateRules($(id).value));
+function downloadLocal(text, name, mime) {
+  const blob = new Blob([text],{type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function readLocalFile(file, limit) {
+  if (!file || file.size > limit) throw new Error('File limit');
+  return new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+}
+for (const [tool,target] of [['privacy','privacy-input'],['chain','chain-input'],['report','report-logs']]) {
+  const input = $(tool+'-file');
+  input.addEventListener('change',async () => {
+    const file = input.files[0]; if (!file) return;
+    try {
+      const source = await readLocalFile(file,MAX_IMPORT_BYTES);
+      if (input.files[0] !== file) return;
+      const result = importDiagnostic(file.name,source);
+      $(target).value = result.text;
+      clearResult(tool);
+      setStatus($('panel-'+tool),result.omitted?'importHarDone':'importDone');
+    } catch { if (input.files[0] === file) setStatus($('panel-'+tool),'importFailed',[],true); }
+    finally { if (input.files[0] === file) input.value = ''; }
+  });
+}
+function applyRecipe(recipe) {
+  selectedSteps = importChainRecipe(recipe);
+  clearResult('chain'); clearResult('report'); renderChainSteps();
+  setStatus($('panel-chain'),'recipeLoaded');
+}
+$('recipe-file').addEventListener('change',async () => {
+  const input = $('recipe-file'), file = input.files[0]; if (!file) return;
+  try {
+    const source = await readLocalFile(file,4096);
+    if (input.files[0] === file) applyRecipe(source);
+  } catch { if (input.files[0] === file) setStatus($('panel-chain'),'recipeFailed',[],true); }
+  finally { if (input.files[0] === file) input.value = ''; }
+});
+function recipeAction(action) {
+  const panel = $('panel-chain');
+  try {
+    if (action === 'save-recipe') {
+      localStorage.setItem(RECIPE_STORAGE,exportChainRecipe(selectedSteps)); setStatus(panel,'recipeSaved');
+    } else if (action === 'load-recipe') applyRecipe(localStorage.getItem(RECIPE_STORAGE));
+    else if (action === 'forget-recipe') { localStorage.removeItem(RECIPE_STORAGE); setStatus(panel,'recipeForgot'); }
+    else downloadLocal(exportChainRecipe(selectedSteps),'pushoff-chain.json','application/json');
+  } catch { setStatus(panel,'recipeFailed',[],true); }
+}
+
 function renderChainSteps() {
   const container = $('chain-steps');
   const fragment = document.createDocumentFragment();
@@ -109,7 +171,7 @@ function renderChainSteps() {
       select.append(option);
     }
     select.value = value;
-    select.addEventListener('change', () => { selectedSteps[index] = select.value; clearResult('chain'); });
+    select.addEventListener('change', () => { selectedSteps[index] = select.value; clearResult('chain'); clearResult('report'); });
     const controls = document.createElement('div');
     controls.className = 'chain-controls';
     for (const [key, symbol, disabled, change] of [
@@ -119,7 +181,7 @@ function renderChainSteps() {
     ]) {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = symbol; b.title = t(key); b.setAttribute('aria-label', t(key) + ': ' + t('stepNumber', index+1)); b.disabled = disabled;
-      b.addEventListener('click', () => { change(); clearResult('chain'); renderChainSteps(); });
+      b.addEventListener('click', () => { change(); clearResult('chain'); clearResult('report'); renderChainSteps(); });
       controls.append(b);
     }
     row.append(select, controls); fragment.append(row);
@@ -187,26 +249,29 @@ function run(tool, action = 'submit') {
       }
       case 'privacy': {
         const options = Object.fromEntries(['secrets','email','ip','cards'].map(key => [key, $('privacy-'+key).checked]));
+        options.rules = sharedRules;
         const result = redactText(readText('privacy-input'), options);
         showText(tool, result.text, 'redactStatus', [result.total, ...Object.values(result.counts)]);
         break;
       }
       case 'chain': {
-        const result = runChain(readText('chain-input'), selectedSteps);
+        parseSecretRules(sharedRules);
+        const result = runChain(readText('chain-input'), selectedSteps, {rules:sharedRules});
         showText(tool, result, 'chainDone', [selectedSteps.length]);
         break;
       }
       case 'report': {
-        const fields = Object.fromEntries(REPORT_FIELDS.map(key => [key, readText('report-'+key)]));
-        const headings = Object.fromEntries(REPORT_FIELDS.map(key => [key,t(reportLabels[key])]));
-        const result = makeBugReport(fields, headings);
+        const fields = Object.fromEntries(DIAGNOSTIC_FIELDS.map(key => [key, readText('report-'+key)]));
+        const result = buildDiagnosticReport(fields, $('report-format').value, {rules:sharedRules, steps:$('report-use-chain').checked ? selectedSteps : undefined});
         showText(tool, result.text, 'reportDone', [result.total]);
         break;
       }
       default: throw new Error('Unknown tool.');
     }
   } catch (error) {
-    if (tool === 'chain' && error.step) setStatus(panel, 'chainFailed', [error.step], true);
+    if (error.message === 'Invalid secret rules.') setStatus(panel,'rulesInvalid',[],true);
+    else if (error.step) setStatus(panel, 'chainFailed', [error.step], true);
+    else if (['privacy','chain','report'].includes(tool)) setStatus(panel,'diagnosticError',[],true);
     else setError(panel, error, tool);
   }
 }
@@ -236,8 +301,10 @@ function example(tool) {
     case 'chain':
       selectedSteps = ['base64.decode','json.format','redact'];
       $('chain-input').value = encodeBase64('{"email":"demo@example.test","status":"failed"}');
-      renderChainSteps(); break;
+      clearResult('report'); renderChainSteps(); break;
     case 'report':
+      for (const key of DIAGNOSTIC_FIELDS) $('report-'+key).value = '';
+      $('report-use-chain').checked = false;
       for (const [key,value] of Object.entries({title:'Example request fails',environment:'Toolkit demo',repro:'1. Open example\n2. Run request',expected:'Success',actual:'Timeout',logs:'email=demo@example.test\npassword=example-only'})) $('report-'+key).value = value;
       break;
     default: return;
@@ -318,12 +385,22 @@ for (const panel of panels) {
           $(tool + '-input').focus();
         }
         break;
+      case 'save-recipe': case 'load-recipe': case 'forget-recipe': case 'export-recipe':
+        recipeAction(button.dataset.action); break;
+      case 'download-report': {
+        const format = $('report-format').value;
+        const ext = ['json','privacy'].includes(format) ? 'json' : format === 'jira' ? 'txt' : 'md';
+        try { downloadLocal($('report-output').value,'pushoff-'+format+'-report.'+ext,'text/plain;charset=utf-8'); }
+        catch { setStatus(panel,'diagnosticError',[],true); }
+        break;
+      }
       case 'add-step':
-        if (selectedSteps.length < 8) { selectedSteps.push('trim'); clearResult(tool); renderChainSteps(); }
+        if (selectedSteps.length < 8) { selectedSteps.push('trim'); clearResult(tool); clearResult('report'); renderChainSteps(); }
         break;
       case 'clear':
         form.reset();
-        if (tool === 'chain') { selectedSteps = ['base64.decode','json.format']; renderChainSteps(); }
+        if (tool === 'privacy' || tool === 'report') $('privacy-rules').value = $('report-rules').value = sharedRules;
+        if (tool === 'chain') { selectedSteps = ['base64.decode','json.format']; clearResult('report'); renderChainSteps(); }
         clearResult(tool);
         break;
     }

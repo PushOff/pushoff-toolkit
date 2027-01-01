@@ -1,6 +1,6 @@
 # PushOff Toolkit Desktop
 
-The same 12 tools and eight languages, packaged as a local Electron application. No server, no account, no network requests from the renderer. Explicit GitHub documentation links open your browser.
+The same 12 tools (including Smart Diagnostics) and eight languages, packaged as a local Electron application. No server, no account, no network requests from the renderer. Explicit GitHub documentation links open your browser.
 
 ## Downloads
 
@@ -19,6 +19,6 @@ npm start
 npm run package
 ```
 
-Electron and the packager are pinned direct development dependencies; npm resolves transitive dependencies. The desktop runtime contains the generated offline HTML, not a remote website. Updates are manual: download a newer build or build from source.
+Electron and the packager are pinned direct development dependencies; npm resolves transitive dependencies. The ASAR build-time glob dependency is overridden to a patched version; the desktop CI verifies packaging. The desktop runtime contains the generated offline HTML, not a remote website. Updates are manual: download a newer build or build from source.
 
 On Linux the distribution must support Chromium's sandbox. If startup reports a sandbox configuration error, use the distribution's supported sandbox configuration; do not start the app with sandboxing disabled. The CI runner configures Electron's sandbox helper for its smoke test only.

@@ -1,0 +1,17 @@
+{
+  "name": "pushoff-toolkit",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "pushoff": "cli/pushoff.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "portable": "node scripts/build-portable.mjs"
+  }
+}
