@@ -1,9 +1,9 @@
 /* Cache only the versioned public app shell, never tool inputs or arbitrary requests. */
 const CACHE_PREFIX = 'pushoff-toolkit-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v0.3.0';
+const CACHE_NAME = CACHE_PREFIX + 'v0.4.0';
 const FILES = [
   './', './index.html', './styles.css', './app.mjs', './lib/tools.mjs',
-  './lib/i18n.mjs', './manifest.webmanifest', './icons/icon-192.png',
+  './lib/i18n.mjs', './lib/workflows.mjs', './portable.html', './manifest.webmanifest', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 const URLS = new Set(FILES.map(path => new URL(path, self.registration.scope).href));

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2027-01-01
+
+- Added local Privacy Scanner, ordered Tool Chains, and Markdown Bug Report Builder with automatic heuristic redaction.
+- Added fully localized controls and statuses in all eight languages.
+- Expanded responsive layouts for small phones, tablets, laptops and ultrawide screens.
+- Added deterministic single-file portable HTML with hash-based content policy.
+- Added local Electron desktop packaging for Windows x64, macOS arm64/x64 and Linux x64 via GitHub Actions.
+- Expanded tests for redaction, chains, reports and portable generation.
+
 ## 0.3.0 — 2027-01-01
 
 - Added complete Spanish, German, French, Brazilian Portuguese, Ukrainian and Simplified Chinese interface catalogs, including error messages and offline installation help.

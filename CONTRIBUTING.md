@@ -10,9 +10,9 @@ Open an issue describing the tool, expected behavior, actual behavior, reproduci
 
 1. Fork the repo or work on a branch.
 2. Reproduce the problem or describe the proposed improvement.
-3. Keep changes focused. Pure tool logic belongs in `lib/tools.mjs`; UI event handling lives in `app.mjs`; translations live in `lib/i18n.mjs`. For localization changes, add every UI string and error message for all supported languages, keeping numbered placeholders such as `{0}` unchanged. Community review of translations is welcome. When adding a static runtime asset, update the precache list in `sw.js` and bump the cache version for each release.
-4. Add or update tests, then run `node --test` with Node.js 20+.
-5. Serve the site locally and check the relevant tool at phone and desktop widths. Verify keyboard navigation, both languages, error messages and copy behavior. Test service worker installation and offline loading over HTTPS or localhost, but do not use actual API tokens in examples.
+3. Keep changes focused. Pure tool logic belongs in `lib/tools.mjs` and `lib/workflows.mjs`; UI event handling lives in `app.mjs`; translations live in `lib/i18n.mjs`. For localization changes, add every UI string and error message for all supported languages, keeping numbered placeholders such as `{0}` unchanged. Community review of translations is welcome. When adding a static runtime asset, update the precache list in `sw.js` and bump the cache version for each release.
+4. Add or update tests, then run `node scripts/build-portable.mjs` to regenerate the portable edition, then `node --test` with Node.js 20+.
+5. Serve the site locally and check the relevant tool at phone and desktop widths. Verify keyboard navigation, all affected languages, error messages and copy behavior. Test service worker installation and offline loading over HTTPS or localhost, but do not use actual API tokens in examples.
 6. Open a pull request explaining the change, testing performed and known limitations.
 
 ## Project principles

@@ -21,11 +21,11 @@ test('HTML locale keys are defined for every supported language', () => {
   assert.match(translateError('ru', 'Invalid Base64 alphabet.'), /Base64/);
 });
 
-test('All nine tool buttons control an existing panel', () => {
+test('All twelve tool buttons control an existing panel', () => {
   const html = read('index.html');
   const nav = [...html.matchAll(/data-tool="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(nav.length, 9);
-  assert.equal(new Set(nav).size, 9);
+  assert.equal(nav.length, 12);
+  assert.equal(new Set(nav).size, 12);
   for (const tool of nav) {
     assert.ok(html.includes('id="panel-' + tool + '"'));
     assert.ok(html.includes('id="form-' + tool + '"'));
@@ -75,7 +75,7 @@ test('Service worker precaches the app, cleans only its own old caches, and igno
     },
     caches: {
       async open() { return cache; },
-      async keys() { return ['other-app', 'pushoff-toolkit-shell-old', 'pushoff-toolkit-shell-v0.3.0']; },
+      async keys() { return ['other-app', 'pushoff-toolkit-shell-old', 'pushoff-toolkit-shell-v0.4.0']; },
       async delete(key) { deleted.push(key); }
     },
     async fetch() { throw new Error('No network during test'); }
@@ -84,7 +84,7 @@ test('Service worker precaches the app, cleans only its own old caches, and igno
   let pending;
   listeners.get('install')({waitUntil(promise) { pending = promise; }});
   await pending;
-  assert.equal(downloaded.length, 10);
+  assert.equal(downloaded.length, 12);
   for (const url of downloaded) {
     assert.ok(url.startsWith(scope));
     const relative = url.slice(scope.length) || 'index.html';

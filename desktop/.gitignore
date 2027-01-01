@@ -1,0 +1,4 @@
+node_modules/
+dist/
+portable.html
+package-lock.json

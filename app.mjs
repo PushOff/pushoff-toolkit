@@ -4,6 +4,8 @@ import {
 } from './lib/tools.mjs';
 import { translate, translateError, detectLanguage, isSupportedLanguage } from './lib/i18n.mjs';
 
+import { redactText, runChain, CHAIN_STEPS, makeBugReport, REPORT_FIELDS } from './lib/workflows.mjs';
+
 const $ = id => document.getElementById(id);
 const panels = [...document.querySelectorAll('.panel')];
 const navigation = [...document.querySelectorAll('[data-tool]')];
@@ -84,6 +86,48 @@ function showDiff(result) {
   setStatus(panel, 'diffStatus', [result.added, result.removed]);
 }
 
+let selectedSteps = ['base64.decode', 'json.format'];
+const stepLabels = {
+  'json.format': ['json','format'], 'json.minify': ['json','minify'],
+  'base64.encode': ['base64','encode'], 'base64.decode': ['base64','decode'],
+  'url.encode': ['url','encode'], 'url.decode': ['url','decode'],
+  'jwt.inspect': ['jwt'], redact: ['privacyTool'], trim: ['trimStep'], lines: ['linesStep']
+};
+const reportLabels = { title:'reportTitle', environment:'reportEnvironment', repro:'reportRepro', expected:'reportExpected', actual:'reportActual', logs:'reportLogs' };
+function renderChainSteps() {
+  const container = $('chain-steps');
+  const fragment = document.createDocumentFragment();
+  selectedSteps.forEach((value, index) => {
+    const row = document.createElement('div');
+    row.className = 'chain-row';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', t('stepNumber', index + 1));
+    for (const step of CHAIN_STEPS) {
+      const option = document.createElement('option');
+      option.value = step;
+      option.textContent = stepLabels[step].map(key => t(key)).join(' · ');
+      select.append(option);
+    }
+    select.value = value;
+    select.addEventListener('change', () => { selectedSteps[index] = select.value; clearResult('chain'); });
+    const controls = document.createElement('div');
+    controls.className = 'chain-controls';
+    for (const [key, symbol, disabled, change] of [
+      ['moveUp','↑',index === 0, () => { [selectedSteps[index-1], selectedSteps[index]] = [selectedSteps[index], selectedSteps[index-1]]; }],
+      ['moveDown','↓',index === selectedSteps.length-1, () => { [selectedSteps[index+1], selectedSteps[index]] = [selectedSteps[index], selectedSteps[index+1]]; }],
+      ['removeStep','×',selectedSteps.length === 1, () => { selectedSteps.splice(index,1); }]
+    ]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = symbol; b.title = t(key); b.setAttribute('aria-label', t(key) + ': ' + t('stepNumber', index+1)); b.disabled = disabled;
+      b.addEventListener('click', () => { change(); clearResult('chain'); renderChainSteps(); });
+      controls.append(b);
+    }
+    row.append(select, controls); fragment.append(row);
+  });
+  container.replaceChildren(fragment);
+  $('panel-chain').querySelector('[data-action="add-step"]').disabled = selectedSteps.length >= 8;
+}
+
 function run(tool, action = 'submit') {
   const panel = $('panel-' + tool);
   clearResult(tool);
@@ -141,10 +185,29 @@ function run(tool, action = 'submit') {
         showText(tool, result, 'unixConverted');
         break;
       }
+      case 'privacy': {
+        const options = Object.fromEntries(['secrets','email','ip','cards'].map(key => [key, $('privacy-'+key).checked]));
+        const result = redactText(readText('privacy-input'), options);
+        showText(tool, result.text, 'redactStatus', [result.total, ...Object.values(result.counts)]);
+        break;
+      }
+      case 'chain': {
+        const result = runChain(readText('chain-input'), selectedSteps);
+        showText(tool, result, 'chainDone', [selectedSteps.length]);
+        break;
+      }
+      case 'report': {
+        const fields = Object.fromEntries(REPORT_FIELDS.map(key => [key, readText('report-'+key)]));
+        const headings = Object.fromEntries(REPORT_FIELDS.map(key => [key,t(reportLabels[key])]));
+        const result = makeBugReport(fields, headings);
+        showText(tool, result.text, 'reportDone', [result.total]);
+        break;
+      }
       default: throw new Error('Unknown tool.');
     }
   } catch (error) {
-    setError(panel, error, tool);
+    if (tool === 'chain' && error.step) setStatus(panel, 'chainFailed', [error.step], true);
+    else setError(panel, error, tool);
   }
 }
 
@@ -169,6 +232,14 @@ function example(tool) {
       break;
     case 'url': $('url-input').value = 'hello world / Привет + ?'; break;
     case 'unix': $('unix-input').value = $('unix-unit').value === 'seconds' ? '1700000000.123' : '1700000000123'; break;
+    case 'privacy': $('privacy-input').value = 'email=demo@example.test\npassword=example-only\nServer: 192.0.2.1\nAuthorization: Bearer synthetic-token'; break;
+    case 'chain':
+      selectedSteps = ['base64.decode','json.format','redact'];
+      $('chain-input').value = encodeBase64('{"email":"demo@example.test","status":"failed"}');
+      renderChainSteps(); break;
+    case 'report':
+      for (const [key,value] of Object.entries({title:'Example request fails',environment:'Toolkit demo',repro:'1. Open example\n2. Run request',expected:'Success',actual:'Timeout',logs:'email=demo@example.test\npassword=example-only'})) $('report-'+key).value = value;
+      break;
     default: return;
   }
   run(tool);
@@ -212,6 +283,7 @@ function applyLanguage() {
   const swatch = $('color-swatch');
   swatch.setAttribute('aria-label', swatch.dataset.color ? t('colorPreview', swatch.dataset.color) : t('noColor'));
   $('offline-status').textContent = t(offlineState);
+  renderChainSteps();
 }
 $('language').addEventListener('change', () => {
   language = isSupportedLanguage($('language').value) ? $('language').value : 'en';
@@ -246,8 +318,12 @@ for (const panel of panels) {
           $(tool + '-input').focus();
         }
         break;
+      case 'add-step':
+        if (selectedSteps.length < 8) { selectedSteps.push('trim'); clearResult(tool); renderChainSteps(); }
+        break;
       case 'clear':
         form.reset();
+        if (tool === 'chain') { selectedSteps = ['base64.decode','json.format']; renderChainSteps(); }
         clearResult(tool);
         break;
     }
@@ -260,6 +336,7 @@ function updateOfflineState(key) {
   $('offline-status').dataset.state = key;
 }
 async function prepareOffline() {
+  if (document.documentElement.dataset.portable === 'true') { updateOfflineState('portableReady'); return; }
   if (!('serviceWorker' in navigator) || !window.isSecureContext) {
     updateOfflineState('offlineUnavailable');
     return;
