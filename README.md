@@ -8,7 +8,7 @@ Free, privacy-first, mobile-friendly developer tools. No registration, analytics
 
 Open the [live toolkit](https://pushoff.github.io/pushoff-toolkit/) once while online. Wait for **Offline ready**. On iPhone, use Safari’s Share menu → Add to Home Screen → Open as Web App → Add. For other browsers, use the install option when available. Open the installed app while online once to initialize its own cache, then try it in airplane mode. The browser may evict cached files or restrict offline mode; a first visit requires a network connection. To receive a prepared update, close all open toolkit tabs and reopen it.
 
-Switch between English (EN) and Russian (RU) in the header.
+The interface is available in eight languages: English, Русский (Russian), Español (Spanish), Deutsch (German), Français (French), Português do Brasil (Brazilian Portuguese), Українська (Ukrainian), and 简体中文 (Simplified Chinese). The app chooses a supported language from your browser preferences on first use; you can change it in the header. All translations are bundled locally and work offline.
 
 ## Tools
 

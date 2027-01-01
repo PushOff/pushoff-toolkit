@@ -1,6 +1,6 @@
 /* Cache only the versioned public app shell, never tool inputs or arbitrary requests. */
 const CACHE_PREFIX = 'pushoff-toolkit-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v0.2.0';
+const CACHE_NAME = CACHE_PREFIX + 'v0.3.0';
 const FILES = [
   './', './index.html', './styles.css', './app.mjs', './lib/tools.mjs',
   './lib/i18n.mjs', './manifest.webmanifest', './icons/icon-192.png',

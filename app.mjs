@@ -2,17 +2,17 @@ import {
   formatJson, encodeBase64, decodeBase64, generateUUID, generatePassword,
   convertColor, diffLines, encodeUrlComponent, decodeUrlComponent, decodeJwt, unixToIso, isoToUnix
 } from './lib/tools.mjs';
-import { translate, translateError } from './lib/i18n.mjs';
+import { translate, translateError, detectLanguage, isSupportedLanguage } from './lib/i18n.mjs';
 
 const $ = id => document.getElementById(id);
 const panels = [...document.querySelectorAll('.panel')];
 const navigation = [...document.querySelectorAll('[data-tool]')];
 const maxInput = 250000;
 const statuses = new WeakMap();
-let language = navigator.language?.startsWith('ru') ? 'ru' : 'en';
+let language = detectLanguage(navigator.languages?.length ? navigator.languages : navigator.language);
 try {
   const saved = localStorage.getItem('pushoff-language');
-  if (saved === 'en' || saved === 'ru') language = saved;
+  if (isSupportedLanguage(saved)) language = saved;
 } catch { /* Storage may be disabled; language still works for this tab. */ }
 const t = (key, ...args) => translate(language, key, ...args);
 let offlineState = 'offlineCheck';
@@ -200,7 +200,7 @@ async function copyResult(tool) {
 
 function applyLanguage() {
   document.documentElement.lang = language;
-  document.title = language === 'ru' ? 'PushOff Toolkit — Инструменты разработчика' : 'PushOff Toolkit — Developer tools';
+  document.title = t('pageTitle');
   $('language').value = language;
   for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
   for (const element of document.querySelectorAll('[data-i18n-placeholder]')) element.placeholder = t(element.dataset.i18nPlaceholder);
@@ -214,7 +214,7 @@ function applyLanguage() {
   $('offline-status').textContent = t(offlineState);
 }
 $('language').addEventListener('change', () => {
-  language = $('language').value === 'ru' ? 'ru' : 'en';
+  language = isSupportedLanguage($('language').value) ? $('language').value : 'en';
   try { localStorage.setItem('pushoff-language', language); } catch { /* Optional preference only. */ }
   applyLanguage();
 });
