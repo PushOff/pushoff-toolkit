@@ -134,3 +134,15 @@ footer a { color: var(--muted); }
   html[lang="ru"] .intro h1 { font-size: 30px; }
   .panel-head h2 { overflow-wrap: anywhere; }
 }
+
+/* Native language picker accommodates longer locale names without horizontal overflow. */
+.header-actions { min-width: 0; justify-content: flex-end; }
+.language { width: 138px; max-width: 40vw; min-width: 0; text-overflow: ellipsis; }
+.nav-tool > span:not(.tool-icon):not(.tool-arrow) { overflow-wrap: anywhere; }
+.panel-head h2, .panel-head p, .hint { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .header-actions { flex-wrap: wrap; row-gap: 4px; }
+  .language { width: 125px; max-width: 38vw; font-size: 15px; }
+  .source { max-width: none; }
+  .intro h1 { font-size: clamp(26px, 7vw, 32px); overflow-wrap: anywhere; }
+}
