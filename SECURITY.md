@@ -17,7 +17,7 @@ Do not post actual credentials, private logs, or exploitable details in public i
 
 ## Verification
 
-Run `node --test` and `node scripts/build-portable.mjs --check`. The [Security analysis workflow](https://github.com/PushOff/pushoff-toolkit/actions/workflows/security.yml) runs GitHub CodeQL with security-extended queries and checks desktop npm advisory metadata. Check the actual run outcomes and Security tab; automation is not proof of no vulnerabilities.
+Run `node --test` and `node scripts/build-portable.mjs --check`. The [Security analysis workflow](https://github.com/PushOff/pushoff-toolkit/actions/workflows/security.yml) runs GitHub CodeQL with security-extended queries and checks desktop npm advisory metadata (moderate severity and above fails the audit job). The build uses a patched glob override for the transitive ASAR packaging dependency; re-evaluate the override on upstream updates. Check the actual run outcomes and Security tab; automation is not proof of no vulnerabilities.
 
 ## Independent review
 

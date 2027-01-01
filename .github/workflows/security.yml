@@ -30,6 +30,10 @@ jobs:
             paths-ignore:
               - portable.html
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          output: codeql-results
+      - name: Summarize CodeQL alerts
+        run: node scripts/summarize-sarif.mjs codeql-results
   desktop-dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -45,4 +49,4 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: npm advisory audit
         working-directory: desktop
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
