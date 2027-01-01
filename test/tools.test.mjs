@@ -66,3 +66,47 @@ test('Line diff tracks additions and deletions', () => {
   assert.equal(diffLines('a\r\nb','a\nb').added, 0);
   assert.throws(() => diffLines('a\n'.repeat(1000),''));
 });
+
+import { encodeUrlComponent, decodeUrlComponent, decodeJwt, unixToIso, isoToUnix } from '../lib/tools.mjs';
+
+test('URL component encoding handles Unicode and reserved characters', () => {
+  const plain = 'hello 🌍/?&+%';
+  const encoded = 'hello%20%F0%9F%8C%8D%2F%3F%26%2B%25';
+  assert.equal(encodeUrlComponent(plain), encoded);
+  assert.equal(decodeUrlComponent(encoded), plain);
+  assert.equal(decodeUrlComponent('a+b'), 'a+b');
+  assert.throws(() => decodeUrlComponent('%FF'));
+  assert.throws(() => decodeUrlComponent('%G0'));
+  assert.throws(() => encodeUrlComponent('\uD800'));
+});
+test('URL form mode round-trips spaces and literal plus', () => {
+  assert.equal(encodeUrlComponent('a + b', true), 'a+%2B+b');
+  assert.equal(decodeUrlComponent('a+%2B+b', true), 'a + b');
+});
+test('JWT decodes header and claims without verifying signatures', () => {
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const payload = { sub: 'demo', name: 'Привет 🌍', exp: 1893456000 };
+  const token = [header, payload].map(x => encodeBase64(JSON.stringify(x), true)).join('.') + '.AA';
+  assert.deepEqual(decodeJwt(token), {header, payload});
+  assert.deepEqual(decodeJwt(token + '  '), {header, payload});
+});
+test('JWT rejects invalid compact shape, encrypted tokens and non-object claims', () => {
+  for (const token of ['a.b','a.b.c.d.e','!!+.e30.AA','e30.bm90LWpzb24.AA','e30.W10.AA']) {
+    assert.throws(() => decodeJwt(token));
+  }
+});
+test('Unix conversion round-trips epoch, fractional seconds and milliseconds', () => {
+  assert.equal(unixToIso('0'), '1970-01-01T00:00:00.000Z');
+  assert.equal(unixToIso('-0.001'), '1969-12-31T23:59:59.999Z');
+  assert.equal(unixToIso('1700000000123', 'milliseconds'), '2023-11-14T22:13:20.123Z');
+  assert.equal(isoToUnix('1969-12-31T23:59:59.999Z'), '-0.001');
+  assert.equal(isoToUnix('2023-11-14T22:13:20.123Z', 'milliseconds'), '1700000000123');
+  assert.equal(isoToUnix('1970-01-01T03:00:00+03:00'), '0');
+});
+test('Unix conversion rejects ambiguous dates, invalid calendar values and out-of-range numbers', () => {
+  for (const date of ['2027-01-01T00:00:00','2027-02-29T00:00:00Z','2027-01-01T24:00:00Z','2027-01-01T00:00:00+25:00']) {
+    assert.throws(() => isoToUnix(date));
+  }
+  for (const stamp of ['NaN','1.1234','9999999999999999','1e9','']) assert.throws(() => unixToIso(stamp));
+  assert.equal(isoToUnix('2000-02-29T00:00:00Z'), '951782400');
+});

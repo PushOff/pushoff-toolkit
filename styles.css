@@ -113,3 +113,24 @@ footer a { color: var(--muted); }
   .check-grid { grid-template-columns: 1fr; }
   footer span { flex-basis: 100%; }
 }
+
+/* Mobile localization and install controls */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.language { min-height: 44px; padding: 6px 9px; font-size: 15px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.intro h1 [data-i18n="hero1"] { color: var(--text); }
+.privacy-block { display: grid; gap: 8px; align-self: end; }
+.intro #offline-status { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+#offline-status[data-state="offlineReady"] { color: var(--accent); }
+.nav-tool > span:not(.tool-icon):not(.tool-arrow) { min-width: 0; overflow-wrap: anywhere; }
+.install-help { background: var(--panel); border: 1px solid var(--line); padding: 14px 18px; border-radius: 10px; margin-top: 20px; color: var(--muted); font-size: 14px; }
+.install-help summary { color: var(--text); font-weight: 650; cursor: pointer; min-height: 28px; }
+.install-help p { margin: 10px 0 0; max-width: 75ch; }
+@media (max-width: 850px) { .privacy-block { align-self: start; } }
+@media (max-width: 560px) {
+  .header-actions { gap: 8px; }
+  .source { font-size: 12px; max-width: 85px; text-align: center; }
+  .nav-tool { font-size: 12px; }
+  html[lang="ru"] .intro h1 { font-size: 30px; }
+  .panel-head h2 { overflow-wrap: anywhere; }
+}
