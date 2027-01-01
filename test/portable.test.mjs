@@ -12,8 +12,14 @@ test('Portable HTML matches deterministic build, parses and has correct CSP hash
   const html = read('portable.html');
   assert.equal(html,buildPortable(files,hash));
   assert.equal(html,buildPortable(Object.fromEntries(Object.entries(files).map(([key,value]) => [key,value.replace(/\n/g,'\r\n')])),hash));
-  const script = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
-  const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
+  const block = (start,end) => {
+    const offset = html.indexOf(start);
+    const close = html.indexOf(end,offset+start.length);
+    assert.ok(offset >= 0 && close > offset);
+    return html.slice(offset+start.length,close);
+  };
+  const script = block('<script>','</script>');
+  const css = block('<style>','</style>');
   new Script(script);
   assert.ok(html.includes("'sha256-"+hash(script)+"'"));
   assert.ok(html.includes("'sha256-"+hash(css)+"'"));
