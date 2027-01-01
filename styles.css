@@ -146,3 +146,32 @@ footer a { color: var(--muted); }
   .source { max-width: none; }
   .intro h1 { font-size: clamp(26px, 7vw, 32px); overflow-wrap: anywhere; }
 }
+
+/* Fluid workspace: phone, tablet, laptop, and ultrawide. */
+.topbar-inner, .shell { max-width: 1800px; }
+.shell { padding-inline: clamp(12px, 2.8vw, 48px); }
+.topbar-inner { padding-inline: clamp(12px, 2.8vw, 48px); flex-wrap: wrap; }
+.header-actions { min-width: 0; flex-wrap: wrap; }
+.language { max-width: 100%; }
+.panel { padding: clamp(14px, 2vw, 32px); }
+.panel-head > div { min-width: 0; }
+.panel-head h2, .panel-head p { overflow-wrap: anywhere; }
+textarea { min-height: clamp(180px, 35vh, 500px); }
+textarea.short { min-height: 110px; }
+.report-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
+.report-grid textarea { min-height: 100px; }
+.report-grid .field:last-child { grid-column: 1/-1; }
+.chain-steps { display: grid; gap: 7px; margin-bottom: 10px; }
+.chain-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chain-row select { flex: 1 1 180px; width: 100%; }
+.chain-controls { display: flex; gap: 5px; }
+.chain-controls button { min-width: 44px; padding: 6px; }
+.edition-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.edition-link { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; text-decoration: none; }
+.edition-link:hover { border-color: var(--accent); }
+@media (min-width: 1100px) { .layout { grid-template-columns: clamp(230px, 20vw, 310px) minmax(0, 1fr); gap: clamp(22px, 2vw, 36px); } .tool-nav { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; } }
+@media (min-width: 1500px) { .nav-tool { font-size: 15px; } textarea { font-size: 16px; } .panel-head h2 { font-size: 31px; } }
+@media (min-width: 700px) and (max-width: 850px) { .tool-nav { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 560px) { .report-grid { grid-template-columns: minmax(0,1fr); } .chain-row select { flex-basis: 100%; } .chain-controls { margin-left: auto; } .edition-link { flex: 1 1 100%; justify-content: center; } }
+@media (max-width: 340px) { .tool-nav { grid-template-columns: minmax(0,1fr); } .header-actions { width: 100%; } .panel-head button { white-space: normal; } }
+html[data-portable="true"] .edition-links, html[data-portable="true"] .install-help { display: none; }

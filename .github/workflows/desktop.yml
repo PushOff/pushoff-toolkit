@@ -1,0 +1,77 @@
+name: Desktop builds
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win32
+            arch: x64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: macos-15-intel
+            platform: darwin
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --test
+      - run: node scripts/build-portable.mjs --check
+      - run: node -e "require('node:fs').copyFileSync('portable.html','desktop/portable.html')"
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Configure Chromium sandbox on the Linux CI runner
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          ELECTRON_RUN_AS_NODE=1 npm exec -- electron --version
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: xvfb-run -a npm exec -- electron . --smoke-test
+      - name: Smoke test (Windows and macOS)
+        if: runner.os != 'Linux'
+        working-directory: desktop
+        run: npm exec -- electron . --smoke-test
+      - name: Package
+        working-directory: desktop
+        run: npm run package -- --platform=${{ matrix.platform }} --arch=${{ matrix.arch }}
+      - name: Archive (Linux and macOS)
+        if: runner.os != 'Windows'
+        working-directory: desktop/dist
+        run: tar -czf ../pushoff-toolkit-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz PushOff-Toolkit-${{ matrix.platform }}-${{ matrix.arch }}
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        working-directory: desktop/dist
+        shell: pwsh
+        run: Compress-Archive -Path PushOff-Toolkit-win32-x64 -DestinationPath ../pushoff-toolkit-win32-x64.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pushoff-toolkit-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            desktop/pushoff-toolkit-*.zip
+            desktop/pushoff-toolkit-*.tar.gz
+          if-no-files-found: error
+          retention-days: 30

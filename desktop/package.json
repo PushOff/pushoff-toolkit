@@ -1,0 +1,17 @@
+{
+  "name": "pushoff-toolkit-desktop",
+  "productName": "PushOff Toolkit",
+  "version": "0.4.0",
+  "description": "Offline privacy-first developer toolkit",
+  "main": "main.cjs",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-packager . PushOff-Toolkit --out=dist --overwrite --asar --prune=true"
+  },
+  "devDependencies": {
+    "electron": "44.13.4",
+    "@electron/packager": "20.3.1"
+  }
+}

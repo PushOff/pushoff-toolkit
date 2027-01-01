@@ -1,8 +1,14 @@
 # PushOff Toolkit
 
-Free, privacy-first, mobile-friendly developer tools. No registration, analytics, backend, or runtime dependencies.
+Free, privacy-first, mobile-friendly developer tools. The web edition needs no registration, analytics, backend, or third-party runtime dependencies.
 
 **[Open the live toolkit](https://pushoff.github.io/pushoff-toolkit/)** · [Source and issues](https://github.com/PushOff/pushoff-toolkit/issues)
+
+## Editions
+
+- **[Web / PWA](https://pushoff.github.io/pushoff-toolkit/)** — responsive layout for phones, tablets, laptops and large monitors.
+- **[Portable HTML](https://pushoff.github.io/pushoff-toolkit/portable.html)** — download the single HTML file using the link in the web app, then open it locally without a server or connection.
+- **[Desktop builds](https://github.com/PushOff/pushoff-toolkit/actions/workflows/desktop.yml)** — unpackaged-installation-free Electron bundles for Windows x64, macOS arm64/x64 and Linux x64. Choose a successful main run and download its artifact. See [desktop instructions](desktop/README.md).
 
 ## Install and use offline
 
@@ -23,6 +29,9 @@ The interface is available in eight languages: English, Русский (Russian)
 | JWT Decoder | Inspect compact JWT header and JSON payload locally, without signature verification or claims validation. |
 | URL Encoder | Encode/decode URL components; optional form mode for spaces. |
 | Unix Time | Convert Unix seconds or milliseconds to ISO UTC and ISO dates with explicit timezones to Unix time. |
+| Privacy Scanner | Mask common secrets, email addresses, IPv4 addresses and potential payment-card numbers by category. |
+| Tool Chains | Run up to eight ordered transformations, including JSON, Base64, URL, JWT inspection, redaction and whitespace cleanup. |
+| Bug Report Builder | Create structured Markdown with automated redaction and local copying. |
 
 ## Run locally
 
@@ -49,15 +58,19 @@ Open <http://localhost:8000>. A modern browser is required. Public deployments s
 - Unix seconds support up to three fractional digits; millisecond input must be an integer. ISO date input must include seconds and an explicit time zone.
 - Password and UUID generation use Web Crypto without a Math.random fallback.
 
+- The scanner is heuristic, not a guarantee of anonymization: unusual formats, encoded secrets, names, phone numbers, IPv6 and other personal data may not be detected. Review every result manually before sharing. Reports are never submitted automatically. Chains are allowlisted, not arbitrary scripts.
+- Desktop bundles are unsigned and not notarized. The Electron renderer loads a single local HTML file, blocks network requests and disables Node integration. The OS may retain clipboard contents.
+
 ## Development and testing
 
-The site uses plain HTML, CSS and JavaScript modules; no dependency installation or build is required.
+The site uses plain HTML, CSS and JavaScript modules; no dependency installation is required for the web edition. Regenerate the tracked portable file after changes to runtime sources.
 
 ```sh
+node scripts/build-portable.mjs
 node --test
 ```
 
-Use Node.js 20 or newer. [GitHub Actions](https://github.com/PushOff/pushoff-toolkit/actions/workflows/test.yml) also runs the test suite on pushes to `main` and pull requests. Tests cover transformations, validation failures, Unicode, random-generator constraints, color/diff conversions, new tools, translation keys, manifest assets and the service worker's cache policy. Browser rendering and clipboard permissions should also be checked manually.
+Use Node.js 20 or newer. [GitHub Actions](https://github.com/PushOff/pushoff-toolkit/actions/workflows/test.yml) also runs the test suite on pushes to `main` and pull requests. Tests cover transformations, validation failures, Unicode, random-generator constraints, color/diff conversions, new tools, translation keys, manifest assets and the service worker's cache policy. The suite also checks privacy redaction, ordered workflows and deterministic portable HTML. Desktop CI includes a renderer smoke test; browser rendering and clipboard permissions should also be checked manually.
 
 ## Contributing
 

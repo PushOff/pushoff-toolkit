@@ -1,0 +1,2636 @@
+<!doctype html>
+<html lang="en" data-portable="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free, privacy-first developer tools that run locally in your browser.">
+  <meta name="theme-color" content="#11181f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RCryQ7+ZbYEeDsTHUbP0jXa4t5Yvh/coqL/ARN4Jf7Q='; style-src 'sha256-XvCLGrwt4XK3gjkoULBdN8v5arXA0omhF2yjWpHyPOs='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PushOff Toolkit — Developer tools</title>
+  <style>:root {
+  color-scheme: dark;
+  --bg: #11181f; --panel: #182129; --surface: #111a22;
+  --line: #33434d; --text: #ebf1f3; --muted: #9fafb8;
+  --accent: #70e2ae; --accent-ink: #10251c; --danger: #ff9a9a;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5; font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+a { color: var(--accent); text-underline-offset: 3px; }
+button, select, input, textarea { font: inherit; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; top: -100px; left: 16px; background: var(--panel); padding: 8px; z-index: 4; }
+.skip:focus { top: 8px; }
+.topbar { background: #131d25; border-bottom: 1px solid var(--line); }
+.topbar-inner { max-width: 1280px; margin: auto; padding: 17px 28px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 24px; letter-spacing: -1px; line-height: 1; }
+.brand-mark { background: var(--accent); color: var(--accent-ink); padding: 9px; border-radius: 9px; font: bold 22px/1 ui-monospace, monospace; }
+.brand-accent { color: var(--accent); }
+.brand small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-top: 5px; font-weight: 600; }
+.source { font-size: 14px; color: var(--muted); text-decoration: none; }
+.source:hover { color: var(--accent); }
+.shell { max-width: 1280px; margin: auto; padding: 40px 28px 20px; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+.intro h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.1; letter-spacing: -1.6px; font-weight: 720; }
+.intro h1 span { color: var(--accent); }
+.intro p { margin: 11px 0 0; color: var(--muted); font-size: 15px; }
+.intro .privacy { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 13px; margin: 0 0 4px; }
+.privacy-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--accent); box-shadow: 0 0 0 4px #28493c; }
+.layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; gap: 22px; }
+.tool-nav { display: flex; flex-direction: column; gap: 7px; }
+.tool-nav h2 { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); padding: 0 10px; margin: 4px 0 6px; }
+.nav-tool { display: flex; align-items: center; gap: 10px; color: var(--muted); text-align: left; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 9px; min-height: 56px; padding: 10px; font-weight: 600; font-size: 14px; }
+.nav-tool:hover { background: var(--surface); color: var(--text); }
+.nav-tool[aria-pressed="true"] { border-color: #3d705d; color: var(--accent); background: #1b312a; }
+.tool-icon { display: grid; place-items: center; min-width: 31px; height: 31px; background: #26353e; border-radius: 6px; color: #b7c8ce; font: 600 14px/1 ui-monospace, monospace; }
+.nav-tool[aria-pressed="true"] .tool-icon { background: #2b4a3f; color: var(--accent); }
+.tool-arrow { margin-left: auto; color: #7d969c; font-size: 20px; }
+.workspace { min-width: 0; outline: none; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; padding: 26px; min-width: 0; box-shadow: 0 10px 24px #00000014; }
+.panel-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 23px; }
+.panel-head h2 { margin: 0; font-size: 27px; letter-spacing: -0.8px; line-height: 1.2; }
+.panel-head p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+.editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field { display: grid; gap: 7px; min-width: 0; margin-bottom: 15px; }
+.field > label, .field-label, legend { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+textarea, input[type="text"], input[type="number"], select, .diff-output { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font-size: 16px; padding: 12px; min-width: 0; }
+textarea, .diff-output { width: 100%; font: 14px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+textarea { min-height: 250px; resize: vertical; }
+textarea.output { background: #101e21; border-color: #34554d; }
+textarea.short { min-height: 110px; }
+.controls input { max-width: 180px; }
+textarea::placeholder, input::placeholder { color: #7f9099; opacity: 1; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button:not(.nav-tool) { min-height: 44px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #24323b; font-size: 14px; font-weight: 650; }
+button:not(.nav-tool):hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary:hover { background: #9af4c9; }
+button.quiet { color: var(--muted); background: transparent; white-space: nowrap; }
+button[disabled] { opacity: .43; cursor: not-allowed; }
+button[disabled]:hover { border-color: var(--line); }
+select { padding: 8px; min-height: 44px; }
+.inline-label { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 13px; }
+.status { min-height: 22px; margin: 12px 0 0; color: var(--accent); font-size: 13px; overflow-wrap: anywhere; }
+.status.error, .error { color: var(--danger); }
+.hint { color: var(--muted); font-size: 12px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
+legend { margin-bottom: 7px; }
+.check-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+.check { display: flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; color: var(--text); cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; }
+.diff-output { margin: 0; min-height: 120px; max-height: 500px; overflow: auto; white-space: pre-wrap; color: var(--muted); }
+.diff-output span { display: block; min-height: 1.65em; }
+.diff-output .added { background: #1c3e30; color: #a4f5c5; }
+.diff-output .removed { background: #42272c; color: #ffb1b1; }
+.color-preview { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+.color-preview .field { flex: 1; margin: 0; }
+.swatch { height: 73px; width: 73px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 10px; background: #26353e; }
+footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; color: var(--muted); font-size: 12px; }
+footer span { margin-right: auto; }
+footer a { color: var(--muted); }
+@media (max-width: 850px) {
+  .shell { padding: 28px 20px 20px; }
+  .topbar-inner { padding: 13px 20px; }
+  .intro { flex-direction: column; align-items: start; gap: 14px; margin-bottom: 23px; }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .tool-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .tool-nav h2 { grid-column: 1/-1; margin: 0; padding: 0; }
+  .nav-tool { background: var(--panel); border-color: var(--line); }
+  .tool-arrow { display: none; }
+}
+@media (max-width: 560px) {
+  .shell { padding: 25px 14px 14px; }
+  .topbar-inner { padding: 12px 14px; }
+  .brand { font-size: 21px; }
+  .brand-mark { font-size: 18px; }
+  .intro h1 { font-size: 32px; }
+  .intro p { font-size: 14px; }
+  .tool-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .nav-tool { min-height: 53px; padding: 7px; gap: 7px; font-size: 12px; }
+  .tool-icon { min-width: 28px; height: 28px; }
+  .panel { padding: 17px 13px; border-radius: 12px; }
+  .panel-head { flex-wrap: wrap; margin-bottom: 17px; }
+  .panel-head h2 { font-size: 24px; }
+  .editor-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+  textarea { min-height: 175px; font-size: 16px; }
+  .actions { gap: 7px; }
+  .actions button { flex: 1 1 auto; }
+  .actions .inline-label { flex: 1 1 100%; }
+  .check-grid { grid-template-columns: 1fr; }
+  footer span { flex-basis: 100%; }
+}
+
+/* Mobile localization and install controls */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.language { min-height: 44px; padding: 6px 9px; font-size: 15px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.intro h1 [data-i18n="hero1"] { color: var(--text); }
+.privacy-block { display: grid; gap: 8px; align-self: end; }
+.intro #offline-status { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+#offline-status[data-state="offlineReady"] { color: var(--accent); }
+.nav-tool > span:not(.tool-icon):not(.tool-arrow) { min-width: 0; overflow-wrap: anywhere; }
+.install-help { background: var(--panel); border: 1px solid var(--line); padding: 14px 18px; border-radius: 10px; margin-top: 20px; color: var(--muted); font-size: 14px; }
+.install-help summary { color: var(--text); font-weight: 650; cursor: pointer; min-height: 28px; }
+.install-help p { margin: 10px 0 0; max-width: 75ch; }
+@media (max-width: 850px) { .privacy-block { align-self: start; } }
+@media (max-width: 560px) {
+  .header-actions { gap: 8px; }
+  .source { font-size: 12px; max-width: 85px; text-align: center; }
+  .nav-tool { font-size: 12px; }
+  html[lang="ru"] .intro h1 { font-size: 30px; }
+  .panel-head h2 { overflow-wrap: anywhere; }
+}
+
+/* Native language picker accommodates longer locale names without horizontal overflow. */
+.header-actions { min-width: 0; justify-content: flex-end; }
+.language { width: 138px; max-width: 40vw; min-width: 0; text-overflow: ellipsis; }
+.nav-tool > span:not(.tool-icon):not(.tool-arrow) { overflow-wrap: anywhere; }
+.panel-head h2, .panel-head p, .hint { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .header-actions { flex-wrap: wrap; row-gap: 4px; }
+  .language { width: 125px; max-width: 38vw; font-size: 15px; }
+  .source { max-width: none; }
+  .intro h1 { font-size: clamp(26px, 7vw, 32px); overflow-wrap: anywhere; }
+}
+
+/* Fluid workspace: phone, tablet, laptop, and ultrawide. */
+.topbar-inner, .shell { max-width: 1800px; }
+.shell { padding-inline: clamp(12px, 2.8vw, 48px); }
+.topbar-inner { padding-inline: clamp(12px, 2.8vw, 48px); flex-wrap: wrap; }
+.header-actions { min-width: 0; flex-wrap: wrap; }
+.language { max-width: 100%; }
+.panel { padding: clamp(14px, 2vw, 32px); }
+.panel-head > div { min-width: 0; }
+.panel-head h2, .panel-head p { overflow-wrap: anywhere; }
+textarea { min-height: clamp(180px, 35vh, 500px); }
+textarea.short { min-height: 110px; }
+.report-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
+.report-grid textarea { min-height: 100px; }
+.report-grid .field:last-child { grid-column: 1/-1; }
+.chain-steps { display: grid; gap: 7px; margin-bottom: 10px; }
+.chain-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.chain-row select { flex: 1 1 180px; width: 100%; }
+.chain-controls { display: flex; gap: 5px; }
+.chain-controls button { min-width: 44px; padding: 6px; }
+.edition-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.edition-link { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; text-decoration: none; }
+.edition-link:hover { border-color: var(--accent); }
+@media (min-width: 1100px) { .layout { grid-template-columns: clamp(230px, 20vw, 310px) minmax(0, 1fr); gap: clamp(22px, 2vw, 36px); } .tool-nav { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; } }
+@media (min-width: 1500px) { .nav-tool { font-size: 15px; } textarea { font-size: 16px; } .panel-head h2 { font-size: 31px; } }
+@media (min-width: 700px) and (max-width: 850px) { .tool-nav { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 560px) { .report-grid { grid-template-columns: minmax(0,1fr); } .chain-row select { flex-basis: 100%; } .chain-controls { margin-left: auto; } .edition-link { flex: 1 1 100%; justify-content: center; } }
+@media (max-width: 340px) { .tool-nav { grid-template-columns: minmax(0,1fr); } .header-actions { width: 100%; } .panel-head button { white-space: normal; } }
+html[data-portable="true"] .edition-links, html[data-portable="true"] .install-help { display: none; }
+</style>
+</head>
+<body>
+  <a class="skip" href="#workspace" data-i18n="skip">Skip to tools</a>
+  <header class="topbar"><div class="topbar-inner">
+    <a class="brand" href="#workspace" aria-label="PushOff Toolkit home" data-i18n-aria="homeAria"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>pushoff<span class="brand-accent">.</span><small>TOOLKIT</small></span></a>
+    <div class="header-actions"><label class="sr-only" for="language" data-i18n="langAria">Interface language</label><select id="language" class="language" aria-label="Interface language" data-i18n-aria="langAria"><option value="en" lang="en">English</option><option value="ru" lang="ru">Русский</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt-BR" lang="pt-BR">Português (BR)</option><option value="uk" lang="uk">Українська</option><option value="zh-CN" lang="zh-CN">简体中文</option></select><a class="source" href="https://github.com/PushOff/pushoff-toolkit"><span data-i18n="source">View source</span> <span aria-hidden="true">↗</span></a></div>
+  </div></header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title"><div><h1 id="page-title"><span data-i18n="hero1">Dev tools.</span> <span data-i18n="hero2">Anywhere.</span></h1><p data-i18n="heroSub">Everyday developer utilities, built to work on any screen.</p></div><div class="privacy-block"><p class="privacy"><span class="privacy-dot"></span> <span data-i18n="privacy">Inputs stay in your browser</span></p><p id="offline-status" role="status" data-i18n="offlineCheck">Preparing offline mode…</p></div></section>
+    <div class="layout">
+      <nav class="tool-nav" aria-label="Developer tools" data-i18n-aria="navAria"><h2 data-i18n="tools">TOOLS</h2><button type="button" class="nav-tool" data-tool="json" aria-controls="panel-json" aria-pressed="true"><span class="tool-icon" aria-hidden="true">{ }</span><span data-i18n="json">JSON Formatter</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="base64" aria-controls="panel-base64" aria-pressed="false"><span class="tool-icon" aria-hidden="true">64</span><span data-i18n="base64">Base64</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="uuid" aria-controls="panel-uuid" aria-pressed="false"><span class="tool-icon" aria-hidden="true">#</span><span data-i18n="uuid">UUID Generator</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="password" aria-controls="panel-password" aria-pressed="false"><span class="tool-icon" aria-hidden="true">**</span><span data-i18n="password">Password Generator</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="diff" aria-controls="panel-diff" aria-pressed="false"><span class="tool-icon" aria-hidden="true">±</span><span data-i18n="diff">Text Diff</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="color" aria-controls="panel-color" aria-pressed="false"><span class="tool-icon" aria-hidden="true">◉</span><span data-i18n="color">Color Converter</span><span class="tool-arrow" aria-hidden="true">›</span></button><button type="button" class="nav-tool" data-tool="jwt" aria-controls="panel-jwt" aria-pressed="false"><span class="tool-icon" aria-hidden="true">JWT</span><span data-i18n="jwt">JWT Decoder</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="url" aria-controls="panel-url" aria-pressed="false"><span class="tool-icon" aria-hidden="true">%</span><span data-i18n="url">URL Encoder</span><span class="tool-arrow" aria-hidden="true">›</span></button>
+<button type="button" class="nav-tool" data-tool="unix" aria-controls="panel-unix" aria-pressed="false"><span class="tool-icon" aria-hidden="true">◷</span><span data-i18n="unix">Unix Time</span><span class="tool-arrow" aria-hidden="true">›</span></button><button type="button" class="nav-tool" data-tool="privacy" aria-controls="panel-privacy" aria-pressed="false"><span class="tool-icon" aria-hidden="true">◈</span><span data-i18n="privacyTool">Privacy Scanner</span><span class="tool-arrow" aria-hidden="true">›</span></button><button type="button" class="nav-tool" data-tool="chain" aria-controls="panel-chain" aria-pressed="false"><span class="tool-icon" aria-hidden="true">⇢</span><span data-i18n="chain">Tool Chains</span><span class="tool-arrow" aria-hidden="true">›</span></button><button type="button" class="nav-tool" data-tool="report" aria-controls="panel-report" aria-pressed="false"><span class="tool-icon" aria-hidden="true">✎</span><span data-i18n="bugReport">Bug Report Builder</span><span class="tool-arrow" aria-hidden="true">›</span></button></nav>
+      <section id="workspace" class="workspace" aria-label="Tool workspace" data-i18n-aria="workspaceAria" tabindex="-1">
+        <noscript><p class="error" data-i18n="noscript">Enable JavaScript to use these tools.</p></noscript>
+<article id="panel-json" class="panel">
+  <div class="panel-head"><div><h2 data-i18n="json">JSON Formatter</h2><p data-i18n="jsonDesc">Validate, format and minify JSON text.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div>
+  <form id="form-json"><div class="editor-grid"><div class="field"><label for="json-input" data-i18n="input">INPUT</label><textarea id="json-input" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="{&quot;hello&quot;:&quot;world&quot;}"></textarea></div><div class="field"><label for="json-output" data-i18n="output">OUTPUT</label><textarea id="json-output" class="output" readonly spellcheck="false" placeholder="Formatted JSON appears here" data-i18n-placeholder="jsonPlaceholder"></textarea></div></div><div class="actions"><label class="inline-label" for="json-indent"><span data-i18n="indent">Indent</span> <select id="json-indent"><option value="2" data-i18n="spaces2">2 spaces</option><option value="4" data-i18n="spaces4">4 spaces</option></select></label><button type="submit" class="primary" data-i18n="format">Format</button><button type="button" data-action="minify" data-i18n="minify">Minify</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="jsonHint">JSON uses JavaScript number precision. Formatting also keeps only the last value of duplicate keys; avoid using it for lossless conversion of such data.</p></article>
+<article id="panel-base64" class="panel" hidden>
+  <div class="panel-head"><div><h2 data-i18n="base64">Base64</h2><p data-i18n="base64Desc">Encode or decode UTF-8 text. Standard and URL-safe Base64 supported.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div>
+  <form id="form-base64"><div class="editor-grid"><div class="field"><label for="base64-input" data-i18n="input">INPUT</label><textarea id="base64-input" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste text or Base64" data-i18n-placeholder="base64Placeholder"></textarea></div><div class="field"><label for="base64-output" data-i18n="output">OUTPUT</label><textarea id="base64-output" class="output" readonly spellcheck="false" placeholder="Result appears here" data-i18n-placeholder="resultPlaceholder"></textarea></div></div><div class="actions"><label class="check"><input type="checkbox" id="base64-url"> <span data-i18n="urlSafe">URL-safe encoding</span></label><button type="submit" class="primary" data-i18n="encode">Encode</button><button type="button" data-action="decode" data-i18n="decode">Decode</button><button type="button" data-action="swap" data-i18n="useResult">Use result</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="base64Hint">Base64 is not encryption. Decoding is limited to valid UTF-8 text, not arbitrary binary files.</p></article>
+<article id="panel-uuid" class="panel" hidden>
+  <div class="panel-head"><div><h2 data-i18n="uuid">UUID Generator</h2><p data-i18n="uuidDesc">Create random version 4 identifiers with your browser’s secure random generator.</p></div></div>
+  <form id="form-uuid"><div class="field controls"><label for="uuid-count" data-i18n="uuidCount">NUMBER OF UUIDS</label><input id="uuid-count" type="number" min="1" max="50" value="5" required inputmode="numeric"></div><div class="field"><label for="uuid-output" data-i18n="output">OUTPUT</label><textarea id="uuid-output" class="output" readonly spellcheck="false" placeholder="Generated UUIDs appear here" data-i18n-placeholder="uuidPlaceholder"></textarea></div><div class="actions"><button type="submit" class="primary" data-i18n="genUuid">Generate UUIDs</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form></article>
+<article id="panel-password" class="panel" hidden>
+  <div class="panel-head"><div><h2 data-i18n="password">Password Generator</h2><p data-i18n="passwordDesc">Generate passwords with cryptographically secure randomness.</p></div></div>
+  <form id="form-password"><div class="field controls"><label for="password-length" data-i18n="passwordLen">PASSWORD LENGTH</label><input id="password-length" type="number" inputmode="numeric" min="12" max="128" value="24" required></div><fieldset><legend data-i18n="groups">CHARACTER GROUPS</legend><div class="check-grid"><label class="check"><input name="groups" type="checkbox" value="lower" checked> <span data-i18n="lower">Lowercase (a–z)</span></label><label class="check"><input name="groups" type="checkbox" value="upper" checked> <span data-i18n="upper">Uppercase (A–Z)</span></label><label class="check"><input name="groups" type="checkbox" value="digits" checked> <span data-i18n="digits">Numbers (0–9)</span></label><label class="check"><input name="groups" type="checkbox" value="symbols" checked> <span data-i18n="symbols">Symbols (!@#)</span></label></div></fieldset><div class="field"><label for="password-output" data-i18n="output">OUTPUT</label><textarea id="password-output" class="output short" readonly spellcheck="false" placeholder="Your password appears here" data-i18n-placeholder="passwordPlaceholder"></textarea></div><div class="actions"><button type="submit" class="primary" data-i18n="genPassword">Generate password</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="passwordHint">Passwords aren’t saved by this app. Your operating system may retain copied values in its clipboard history.</p></article>
+<article id="panel-diff" class="panel" hidden>
+  <div class="panel-head"><div><h2 data-i18n="diff">Text Diff</h2><p data-i18n="diffDesc">Compare two texts, line by line. Up to 1,000 lines in each input.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div>
+  <form id="form-diff"><div class="editor-grid"><div class="field"><label for="diff-before" data-i18n="oldText">ORIGINAL TEXT</label><textarea id="diff-before" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste original text" data-i18n-placeholder="oldPlaceholder"></textarea></div><div class="field"><label for="diff-after" data-i18n="newText">UPDATED TEXT</label><textarea id="diff-after" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste updated text" data-i18n-placeholder="newPlaceholder"></textarea></div></div><div class="actions"><button type="submit" class="primary" data-i18n="compare">Compare</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p><div class="field"><span class="field-label" id="diff-label" data-i18n="changes">CHANGES</span><pre aria-labelledby="diff-label" id="diff-output" class="diff-output" tabindex="0">Comparison appears here</pre></div></form><p class="hint" data-i18n="diffHint">Removed lines start with −, added lines with +. The result is a readable comparison, not a Git patch.</p></article>
+<article id="panel-color" class="panel" hidden>
+  <div class="panel-head"><div><h2 data-i18n="color">Color Converter</h2><p data-i18n="colorDesc">Convert solid colors between HEX, RGB and HSL.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div>
+  <form id="form-color"><div class="color-preview"><span id="color-swatch" class="swatch" role="img" aria-label="No color selected"></span><div class="field"><label for="color-input" data-i18n="colorInput">HEX OR RGB</label><input type="text" id="color-input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="#36D399"></div></div><div class="field"><label for="color-output" data-i18n="output">OUTPUT</label><textarea id="color-output" class="output short" readonly spellcheck="false" placeholder="HEX, RGB and HSL"></textarea></div><div class="actions"><button type="submit" class="primary" data-i18n="convert">Convert</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="colorHint">Accepts #RGB, #RRGGBB and decimal rgb() input. Alpha channels and named colors are not supported.</p></article>
+<article id="panel-jwt" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="jwt">JWT Decoder</h2><p data-i18n="jwtDesc">Inspect the decoded header and payload of a compact JWT.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-jwt"><div class="editor-grid"><div class="field"><label for="jwt-input" data-i18n="input">INPUT</label><textarea id="jwt-input" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste a compact JWT" data-i18n-placeholder="jwtPlaceholder"></textarea></div><div class="field"><label for="jwt-output" data-i18n="output">OUTPUT</label><textarea id="jwt-output" class="output" readonly spellcheck="false" placeholder="Result appears here" data-i18n-placeholder="resultPlaceholder"></textarea></div></div><div class="actions"><button type="submit" class="primary" data-i18n="decode">Decode</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="jwtHint">Decoding does not verify the signature or validate the claims. Never treat decoded values as trusted; avoid pasting real tokens on shared devices.</p></article><article id="panel-url" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="url">URL Encoder</h2><p data-i18n="urlDesc">Encode or decode URL components with percent encoding.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-url"><div class="editor-grid"><div class="field"><label for="url-input" data-i18n="input">INPUT</label><textarea id="url-input" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste a URL component" data-i18n-placeholder="urlPlaceholder"></textarea></div><div class="field"><label for="url-output" data-i18n="output">OUTPUT</label><textarea id="url-output" class="output" readonly spellcheck="false" placeholder="Result appears here" data-i18n-placeholder="resultPlaceholder"></textarea></div></div><div class="actions"><label class="check"><input id="url-form" type="checkbox"> <span data-i18n="formMode">Form mode (space as +)</span></label><button type="submit" class="primary" data-i18n="encode">Encode</button><button type="button" data-action="decode" data-i18n="decode">Decode</button><button type="button" data-action="swap" data-i18n="useResult">Use result</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="urlHint">Use component encoding for individual query parameters. Form mode represents spaces with +; literal + is encoded as %2B.</p></article><article id="panel-unix" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="unix">Unix Time</h2><p data-i18n="unixDesc">Convert Unix timestamps to ISO UTC dates and back.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-unix"><div class="editor-grid"><div class="field"><label for="unix-input" data-i18n="input">INPUT</label><textarea id="unix-input" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Timestamp or ISO date" data-i18n-placeholder="unixPlaceholder"></textarea></div><div class="field"><label for="unix-output" data-i18n="output">OUTPUT</label><textarea id="unix-output" class="output" readonly spellcheck="false" placeholder="Result appears here" data-i18n-placeholder="resultPlaceholder"></textarea></div></div><div class="actions"><label class="inline-label" for="unix-unit"><span data-i18n="unit">Unit</span> <select id="unix-unit"><option value="seconds" data-i18n="seconds">Seconds</option><option value="milliseconds" data-i18n="milliseconds">Milliseconds</option></select></label><button type="submit" class="primary" data-i18n="toUtc">Unix → UTC</button><button type="button" data-action="to-unix" data-i18n="toUnix">ISO → Unix</button><button type="button" data-action="now" data-i18n="now">Now</button><button type="button" data-action="swap" data-i18n="useResult">Use result</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="unixHint">For ISO input, include a timezone such as Z or +03:00. Seconds can have up to three decimal places; milliseconds must be integers.</p></article>
+<article id="panel-privacy" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="privacyTool">Privacy Scanner</h2><p data-i18n="privacyDesc">Remove common secrets and personal data from text locally.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-privacy"><fieldset><legend data-i18n="privacyTool">Privacy Scanner</legend><div class="check-grid"><label class="check"><input type="checkbox" id="privacy-secrets" checked> <span data-i18n="secretOption">Keys, tokens and passwords</span></label><label class="check"><input type="checkbox" id="privacy-email" checked> <span data-i18n="emailOption">Email addresses</span></label><label class="check"><input type="checkbox" id="privacy-ip" checked> <span data-i18n="ipOption">IPv4 addresses</span></label><label class="check"><input type="checkbox" id="privacy-cards" checked> <span data-i18n="cardOption">Possible card numbers</span></label></div></fieldset><div class="editor-grid"><div class="field"><label for="privacy-input" data-i18n="input">INPUT</label><textarea id="privacy-input" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="privacy-output" data-i18n="output">OUTPUT</label><textarea id="privacy-output" class="output" readonly spellcheck="false"></textarea></div></div><div class="actions"><button type="submit" class="primary" data-i18n="scan">Scan and redact</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="privacyWarning">Detection is heuristic, not exhaustive. Review the result manually before sharing. Encoded or unusual secrets may be missed.</p></article><article id="panel-chain" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="chain">Tool Chains</h2><p data-i18n="chainDesc">Run up to eight transformations in order on one input.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-chain"><fieldset><legend data-i18n="steps">Steps</legend><div id="chain-steps" class="chain-steps"></div><button type="button" data-action="add-step" data-i18n="addStep">Add step</button></fieldset><div class="editor-grid"><div class="field"><label for="chain-input" data-i18n="input">INPUT</label><textarea id="chain-input" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="chain-output" data-i18n="output">OUTPUT</label><textarea id="chain-output" class="output" readonly spellcheck="false"></textarea></div></div><div class="actions"><button type="submit" class="primary" data-i18n="runChain">Run chain</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="privacyWarning">Detection is heuristic, not exhaustive. Review the result manually before sharing. Encoded or unusual secrets may be missed.</p></article><article id="panel-report" class="panel" hidden><div class="panel-head"><div><h2 data-i18n="bugReport">Bug Report Builder</h2><p data-i18n="bugDesc">Create a Markdown report. Common sensitive values are redacted automatically; nothing is submitted.</p></div><button type="button" data-action="example" class="quiet" data-i18n="example">Try example</button></div><form id="form-report"><div class="report-grid"><div class="field"><label for="report-title" data-i18n="reportTitle">Summary</label><textarea id="report-title" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="report-environment" data-i18n="reportEnvironment">Environment</label><textarea id="report-environment" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="report-repro" data-i18n="reportRepro">Steps to reproduce</label><textarea id="report-repro" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="report-expected" data-i18n="reportExpected">Expected result</label><textarea id="report-expected" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="report-actual" data-i18n="reportActual">Actual result</label><textarea id="report-actual" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div><div class="field"><label for="report-logs" data-i18n="reportLogs">Logs (optional)</label><textarea id="report-logs" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div></div><div class="field"><label for="report-output" data-i18n="output">OUTPUT</label><textarea id="report-output" class="output" readonly spellcheck="false"></textarea></div><div class="actions"><button type="submit" class="primary" data-i18n="buildReport">Build report</button><button type="button" data-action="copy" disabled data-i18n="copy">Copy result</button><button type="button" data-action="clear" class="quiet" data-i18n="clear">Clear</button></div><p class="status" role="status"></p></form><p class="hint" data-i18n="privacyWarning">Detection is heuristic, not exhaustive. Review the result manually before sharing. Encoded or unusual secrets may be missed.</p></article>      </section>
+    </div>
+    
+    <footer><span>PushOff Toolkit · v0.4.0</span><a href="https://github.com/PushOff/pushoff-toolkit/issues" data-i18n="report">Report an issue</a><a href="https://github.com/PushOff/pushoff-toolkit/blob/main/LICENSE" data-i18n="license">MIT License</a></footer>
+  </main>
+<script>// Runtime-independent transformations used by the browser and the test suite.
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const PASSWORD_GROUPS = Object.freeze({
+  lower: 'abcdefghijklmnopqrstuvwxyz',
+  upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  digits: '0123456789',
+  symbols: '!@#$%^&*()-_=+[]{};:,.?'
+});
+
+function formatJson(input, indent = 2) {
+  if (![0, 2, 4].includes(indent)) throw new Error('Choose an indentation of 0, 2 or 4.');
+  return JSON.stringify(JSON.parse(input), null, indent);
+}
+
+function encodeBase64(input, urlSafe = false) {
+  // Convert Unicode to UTF-8 bytes.
+  const bytes = encodeURIComponent(input).replace(/%([0-9A-F]{2})/g, (_, hex) =>
+    String.fromCharCode(parseInt(hex, 16))
+  );
+  let result = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes.charCodeAt(i);
+    const b = bytes.charCodeAt(i + 1) || 0;
+    const c = bytes.charCodeAt(i + 2) || 0;
+    result += BASE64[a >> 2] + BASE64[((a & 3) << 4) | (b >> 4)] +
+      (i + 1 < bytes.length ? BASE64[((b & 15) << 2) | (c >> 6)] : '=') +
+      (i + 2 < bytes.length ? BASE64[c & 63] : '=');
+  }
+  return urlSafe ? result.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : result;
+}
+
+function decodeBase64(input) {
+  const clean = input.replace(/[ \t\r\n]/g, '');
+  if (!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean) ||
+      (/[+/]/.test(clean) && /[-_]/.test(clean))) {
+    throw new Error('Invalid Base64 alphabet.');
+  }
+  const normalized = clean.replace(/-/g, '+').replace(/_/g, '/');
+  const raw = normalized.replace(/=+$/, '');
+  if (raw.length % 4 === 1 ||
+      (normalized.includes('=') && normalized.length % 4 !== 0)) {
+    throw new Error('Invalid Base64 length or padding.');
+  }
+  let encoded = '';
+  for (let i = 0; i < raw.length; i += 4) {
+    const a = BASE64.indexOf(raw[i]);
+    const b = BASE64.indexOf(raw[i + 1]);
+    const c = i + 2 < raw.length ? BASE64.indexOf(raw[i + 2]) : -1;
+    const d = i + 3 < raw.length ? BASE64.indexOf(raw[i + 3]) : -1;
+    const byte = value => '%' + value.toString(16).padStart(2, '0');
+    encoded += byte((a << 2) | (b >> 4));
+    if (c >= 0) encoded += byte(((b & 15) << 4) | (c >> 2));
+    if (d >= 0) encoded += byte(((c & 3) << 6) | d);
+  }
+  if ((raw.length % 4 === 2 && (BASE64.indexOf(raw.at(-1)) & 15)) ||
+      (raw.length % 4 === 3 && (BASE64.indexOf(raw.at(-1)) & 3))) {
+    throw new Error('Invalid Base64 trailing bits.');
+  }
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    throw new Error('Decoded bytes are not valid UTF-8 text.');
+  }
+}
+
+function requireCrypto(source = globalThis.crypto) {
+  if (!source || typeof source.getRandomValues !== 'function') {
+    throw new Error('Secure randomness is unavailable. Use a modern browser over HTTPS.');
+  }
+  return source;
+}
+
+function generateUUID(source = globalThis.crypto) {
+  const bytes = requireCrypto(source).getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const h = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+}
+
+function secureIndex(length, source) {
+  const range = 2 ** 32;
+  const limit = range - range % length;
+  const buffer = new Uint32Array(1);
+  do { source.getRandomValues(buffer); } while (buffer[0] >= limit);
+  return buffer[0] % length;
+}
+
+function generatePassword(length, groupNames, source = globalThis.crypto) {
+  if (!Number.isInteger(length) || length < 12 || length > 128) {
+    throw new Error('Password length must be between 12 and 128.');
+  }
+  const names = [...new Set(groupNames)];
+  if (!names.length || names.some(name => !Object.hasOwn(PASSWORD_GROUPS, name))) {
+    throw new Error('Select at least one valid character group.');
+  }
+  const cryptoSource = requireCrypto(source);
+  const groups = names.map(name => PASSWORD_GROUPS[name]);
+  const pool = groups.join('');
+  // Rejection sampling retains a uniform distribution among valid passwords.
+  let password;
+  do {
+    password = Array.from({ length }, () => pool[secureIndex(pool.length, cryptoSource)]).join('');
+  } while (!groups.every(group => [...password].some(char => group.includes(char))));
+  return password;
+}
+
+function convertColor(input) {
+  const value = input.trim();
+  let rgb;
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+    const hex = value.slice(1);
+    rgb = (hex.length === 3 ? [...hex].map(c => c + c) : hex.match(/../g))
+      .map(c => parseInt(c, 16));
+  } else {
+    const match = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i.exec(value);
+    const modern = /^rgb\(\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*\)$/i.exec(value);
+    if (!match && !modern) throw new Error('Enter #RGB, #RRGGBB or rgb(0, 128, 255).');
+    rgb = (match || modern).slice(1).map(Number);
+    if (rgb.some(n => n > 255)) throw new Error('RGB channels must be between 0 and 255.');
+  }
+  const [r, g, b] = rgb.map(n => n / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const delta = max - min, lightness = (max + min) / 2;
+  let hue = 0, saturation = 0;
+  if (delta) {
+    saturation = delta / (1 - Math.abs(2 * lightness - 1));
+    if (max === r) hue = ((g - b) / delta) % 6;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    hue = (hue * 60 + 360) % 360;
+  }
+  const round = n => Number(n.toFixed(2));
+  return {
+    hex: '#' + rgb.map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase(),
+    rgb: 'rgb(' + rgb.join(', ') + ')',
+    hsl: 'hsl(' + (round(hue) % 360) + ', ' + round(saturation * 100) + '%, ' + round(lightness * 100) + '%)'
+  };
+}
+
+function diffLines(before, after) {
+  const split = text => text === '' ? [] : text.replace(/\r\n/g, '\n').split('\n');
+  const a = split(before), b = split(after);
+  if (a.length > 1000 || b.length > 1000) throw new Error('Compare up to 1,000 lines per input.');
+  // Longest common subsequence; bounded to keep the main thread responsive.
+  const width = b.length + 1;
+  const dp = new Uint16Array((a.length + 1) * width);
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      dp[i * width + j] = a[i] === b[j]
+        ? dp[(i + 1) * width + j + 1] + 1
+        : Math.max(dp[(i + 1) * width + j], dp[i * width + j + 1]);
+    }
+  }
+  const lines = [];
+  let i = 0, j = 0, added = 0, removed = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      lines.push({ type: 'same', text: a[i++] }); j++;
+    } else if (i < a.length && (j === b.length || dp[(i + 1) * width + j] >= dp[i * width + j + 1])) {
+      lines.push({ type: 'removed', text: a[i++] }); removed++;
+    } else {
+      lines.push({ type: 'added', text: b[j++] }); added++;
+    }
+  }
+  return { lines, added, removed };
+}
+
+/** Percent-encode a URL component (not an entire URL). */
+function encodeUrlComponent(value, formMode = false) {
+  try {
+    const encoded = encodeURIComponent(value);
+    return formMode ? encoded.replace(/%20/g, '+') : encoded;
+  } catch {
+    throw new Error('Input contains invalid Unicode.');
+  }
+}
+
+function decodeUrlComponent(value, formMode = false) {
+  try {
+    return decodeURIComponent(formMode ? value.replace(/\+/g, ' ') : value);
+  } catch {
+    throw new Error('Invalid percent encoding or UTF-8.');
+  }
+}
+
+/** Decode the JSON of a compact signed JWT. Does NOT verify, validate, or decrypt it. */
+function decodeJwt(value) {
+  const segments = value.trim().split('.');
+  if (segments.length !== 3 ||
+      !segments.slice(0, 2).every(part => /^[A-Za-z0-9_-]+$/.test(part)) ||
+      !/^[A-Za-z0-9_-]*$/.test(segments[2]) || segments[2].length % 4 === 1) {
+    throw new Error('Enter a three-part compact JWT (header.payload.signature).');
+  }
+  try {
+    const [header, payload] = segments.slice(0, 2).map(part => JSON.parse(decodeBase64(part)));
+    if (!header || typeof header !== 'object' || Array.isArray(header) ||
+        !payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new Error('Expected JSON objects.');
+    }
+    return { header, payload };
+  } catch {
+    throw new Error('JWT header or payload is not a valid JSON object.');
+  }
+}
+
+function timestampUnit(unit) {
+  if (unit !== 'seconds' && unit !== 'milliseconds') throw new Error('Choose seconds or milliseconds.');
+  return unit;
+}
+
+/** Exact millisecond conversion without floating-point rounding of fractional seconds. */
+function unixToIso(value, unit = 'seconds') {
+  timestampUnit(unit);
+  const input = String(value).trim();
+  const match = unit === 'seconds' ? /^(-?)(\d{1,16})(?:\.(\d{1,3}))?$/.exec(input)
+    : /^(-?)(\d{1,16})$/.exec(input);
+  if (!match) throw new Error('Enter an integer timestamp or seconds with up to 3 decimal places.');
+  const [, sign, whole, fraction = ''] = match;
+  const magnitude = unit === 'seconds' ? BigInt(whole) * 1000n + BigInt(fraction.padEnd(3, '0')) : BigInt(whole);
+  const milliseconds = sign === '-' ? -magnitude : magnitude;
+  if (milliseconds < -8640000000000000n || milliseconds > 8640000000000000n) {
+    throw new Error('Timestamp is outside the supported date range.');
+  }
+  return new Date(Number(milliseconds)).toISOString();
+}
+
+/** Require an ISO date/time with an explicit UTC or numeric timezone. */
+function isoToUnix(value, unit = 'seconds') {
+  timestampUnit(unit);
+  const text = String(value).trim();
+  const match = /^(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/.exec(text);
+  if (!match) throw new Error('Enter an ISO date with timezone, e.g. 2027-01-01T00:00:00Z.');
+  const [, yearText, monthText, dayText, hour, minute, second, , zone] = match;
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > days[month - 1] ||
+      +hour > 23 || +minute > 59 || +second > 59 ||
+      (zone !== 'Z' && (+zone.slice(1, 3) > 23 || +zone.slice(4, 6) > 59))) {
+    throw new Error('Invalid ISO calendar date or time.');
+  }
+  const time = Date.parse(text);
+  if (!Number.isFinite(time)) throw new Error('Timestamp is outside the supported date range.');
+  if (unit === 'milliseconds') return String(time);
+  const absolute = BigInt(Math.abs(time));
+  const seconds = absolute / 1000n;
+  const remainder = absolute % 1000n;
+  const fraction = remainder ? '.' + String(remainder).padStart(3, '0').replace(/0+$/, '') : '';
+  return (time < 0 ? '-' : '') + seconds + fraction;
+}
+
+// UI locale catalog. Tool input and output are never translated or persisted.
+const SUPPORTED_LANGUAGES = Object.freeze([
+  "en",
+  "ru",
+  "es",
+  "de",
+  "fr",
+  "pt-BR",
+  "uk",
+  "zh-CN"
+]);
+const messages = {
+  "skip": {
+    "en": "Skip to tools",
+    "ru": "К инструментам",
+    "es": "Ir a las herramientas",
+    "de": "Zu den Werkzeugen",
+    "fr": "Aller aux outils",
+    "pt-BR": "Ir para as ferramentas",
+    "uk": "Перейти до інструментів",
+    "zh-CN": "跳转到工具"
+  },
+  "source": {
+    "en": "View source",
+    "ru": "Исходный код",
+    "es": "Ver código",
+    "de": "Quellcode ansehen",
+    "fr": "Voir le code",
+    "pt-BR": "Ver código-fonte",
+    "uk": "Вихідний код",
+    "zh-CN": "查看源代码"
+  },
+  "hero1": {
+    "en": "Dev tools.",
+    "ru": "Инструменты.",
+    "es": "Herramientas de desarrollo.",
+    "de": "Entwicklertools.",
+    "fr": "Outils de développement.",
+    "pt-BR": "Ferramentas de desenvolvimento.",
+    "uk": "Інструменти розробника.",
+    "zh-CN": "开发者工具。"
+  },
+  "hero2": {
+    "en": "Anywhere.",
+    "ru": "Всегда под рукой.",
+    "es": "En cualquier lugar.",
+    "de": "Überall.",
+    "fr": "Partout.",
+    "pt-BR": "Em qualquer lugar.",
+    "uk": "Завжди під рукою.",
+    "zh-CN": "随时随地。"
+  },
+  "heroSub": {
+    "en": "Everyday developer utilities, built to work on any screen.",
+    "ru": "Повседневные инструменты разработчика для любого экрана.",
+    "es": "Utilidades para desarrolladores, diseñadas para cualquier pantalla.",
+    "de": "Werkzeuge für den Entwickleralltag, für jeden Bildschirm.",
+    "fr": "Des utilitaires pour développeurs adaptés à tous les écrans.",
+    "pt-BR": "Utilitários para desenvolvedores, feitos para qualquer tela.",
+    "uk": "Щоденні інструменти розробника для будь-якого екрана.",
+    "zh-CN": "适用于各种屏幕的日常开发者实用工具。"
+  },
+  "privacy": {
+    "en": "Inputs stay in your browser",
+    "ru": "Данные остаются в браузере",
+    "es": "Los datos permanecen en tu navegador",
+    "de": "Eingaben bleiben in deinem Browser",
+    "fr": "Les données restent dans votre navigateur",
+    "pt-BR": "Os dados ficam no seu navegador",
+    "uk": "Дані залишаються у вашому браузері",
+    "zh-CN": "输入内容仅保留在浏览器中"
+  },
+  "tools": {
+    "en": "TOOLS",
+    "ru": "ИНСТРУМЕНТЫ",
+    "es": "HERRAMIENTAS",
+    "de": "WERKZEUGE",
+    "fr": "OUTILS",
+    "pt-BR": "FERRAMENTAS",
+    "uk": "ІНСТРУМЕНТИ",
+    "zh-CN": "工具"
+  },
+  "json": {
+    "en": "JSON Formatter",
+    "ru": "Форматирование JSON",
+    "es": "Formateador JSON",
+    "de": "JSON-Formatierer",
+    "fr": "Formateur JSON",
+    "pt-BR": "Formatador JSON",
+    "uk": "Форматування JSON",
+    "zh-CN": "JSON 格式化"
+  },
+  "base64": {
+    "en": "Base64",
+    "ru": "Base64",
+    "es": "Base64",
+    "de": "Base64",
+    "fr": "Base64",
+    "pt-BR": "Base64",
+    "uk": "Base64",
+    "zh-CN": "Base64"
+  },
+  "uuid": {
+    "en": "UUID Generator",
+    "ru": "Генератор UUID",
+    "es": "Generador de UUID",
+    "de": "UUID-Generator",
+    "fr": "Générateur d’UUID",
+    "pt-BR": "Gerador de UUID",
+    "uk": "Генератор UUID",
+    "zh-CN": "UUID 生成器"
+  },
+  "password": {
+    "en": "Password Generator",
+    "ru": "Генератор паролей",
+    "es": "Generador de contraseñas",
+    "de": "Passwortgenerator",
+    "fr": "Générateur de mots de passe",
+    "pt-BR": "Gerador de senhas",
+    "uk": "Генератор паролів",
+    "zh-CN": "密码生成器"
+  },
+  "diff": {
+    "en": "Text Diff",
+    "ru": "Сравнение текста",
+    "es": "Comparar textos",
+    "de": "Textvergleich",
+    "fr": "Comparaison de textes",
+    "pt-BR": "Comparação de textos",
+    "uk": "Порівняння тексту",
+    "zh-CN": "文本对比"
+  },
+  "color": {
+    "en": "Color Converter",
+    "ru": "Конвертер цветов",
+    "es": "Conversor de colores",
+    "de": "Farbkonverter",
+    "fr": "Convertisseur de couleurs",
+    "pt-BR": "Conversor de cores",
+    "uk": "Конвертер кольорів",
+    "zh-CN": "颜色转换器"
+  },
+  "jwt": {
+    "en": "JWT Decoder",
+    "ru": "Декодер JWT",
+    "es": "Decodificador JWT",
+    "de": "JWT-Decoder",
+    "fr": "Décodeur JWT",
+    "pt-BR": "Decodificador JWT",
+    "uk": "Декодер JWT",
+    "zh-CN": "JWT 解码器"
+  },
+  "url": {
+    "en": "URL Encoder",
+    "ru": "Кодирование URL",
+    "es": "Codificador URL",
+    "de": "URL-Encoder",
+    "fr": "Encodeur URL",
+    "pt-BR": "Codificador de URL",
+    "uk": "Кодування URL",
+    "zh-CN": "URL 编码器"
+  },
+  "unix": {
+    "en": "Unix Time",
+    "ru": "Время Unix",
+    "es": "Tiempo Unix",
+    "de": "Unix-Zeit",
+    "fr": "Temps Unix",
+    "pt-BR": "Tempo Unix",
+    "uk": "Час Unix",
+    "zh-CN": "Unix 时间"
+  },
+  "noscript": {
+    "en": "Enable JavaScript to use these tools.",
+    "ru": "Включите JavaScript для работы инструментов.",
+    "es": "Activa JavaScript para usar estas herramientas.",
+    "de": "Aktiviere JavaScript, um diese Werkzeuge zu nutzen.",
+    "fr": "Activez JavaScript pour utiliser ces outils.",
+    "pt-BR": "Ative o JavaScript para usar estas ferramentas.",
+    "uk": "Увімкніть JavaScript, щоб користуватися інструментами.",
+    "zh-CN": "请启用 JavaScript 以使用这些工具。"
+  },
+  "jsonDesc": {
+    "en": "Validate, format and minify JSON text.",
+    "ru": "Проверка, форматирование и минификация JSON.",
+    "es": "Valida, formatea y minifica texto JSON.",
+    "de": "JSON-Text prüfen, formatieren und minimieren.",
+    "fr": "Validez, formatez et minifiez du texte JSON.",
+    "pt-BR": "Valide, formate e minifique texto JSON.",
+    "uk": "Перевіряйте, форматуйте та мінімізуйте текст JSON.",
+    "zh-CN": "验证、格式化和压缩 JSON 文本。"
+  },
+  "base64Desc": {
+    "en": "Encode or decode UTF-8 text. Standard and URL-safe Base64 supported.",
+    "ru": "Кодирование и декодирование UTF-8. Поддержка стандартного и URL-safe Base64.",
+    "es": "Codifica o decodifica texto UTF-8. Admite Base64 estándar y seguro para URL.",
+    "de": "UTF-8-Text kodieren oder dekodieren. Unterstützt Standard- und URL-sicheres Base64.",
+    "fr": "Encodez ou décodez du texte UTF-8. Base64 standard et compatible URL pris en charge.",
+    "pt-BR": "Codifique ou decodifique texto UTF-8. Compatível com Base64 padrão e seguro para URL.",
+    "uk": "Кодуйте або декодуйте текст UTF-8. Підтримуються стандартний та URL-безпечний Base64.",
+    "zh-CN": "编码或解码 UTF-8 文本，支持标准 Base64 和 URL 安全格式。"
+  },
+  "uuidDesc": {
+    "en": "Create random version 4 identifiers with your browser’s secure random generator.",
+    "ru": "Создавайте случайные идентификаторы UUID v4 с помощью защищённого генератора браузера.",
+    "es": "Crea identificadores aleatorios de versión 4 con el generador seguro del navegador.",
+    "de": "Erzeuge zufällige UUIDs der Version 4 mit dem sicheren Zufallsgenerator deines Browsers.",
+    "fr": "Créez des UUID aléatoires de version 4 avec le générateur sécurisé du navigateur.",
+    "pt-BR": "Crie identificadores aleatórios de versão 4 com o gerador seguro do navegador.",
+    "uk": "Створюйте випадкові ідентифікатори UUID версії 4 із захищеним генератором браузера.",
+    "zh-CN": "使用浏览器的安全随机数生成器创建版本 4 的随机标识符。"
+  },
+  "passwordDesc": {
+    "en": "Generate passwords with cryptographically secure randomness.",
+    "ru": "Генерируйте пароли с криптографически стойкой случайностью.",
+    "es": "Genera contraseñas con aleatoriedad criptográficamente segura.",
+    "de": "Erzeuge Passwörter mit kryptografisch sicherem Zufall.",
+    "fr": "Générez des mots de passe avec un aléa cryptographiquement sûr.",
+    "pt-BR": "Gere senhas com aleatoriedade criptograficamente segura.",
+    "uk": "Генеруйте паролі з криптографічно стійкою випадковістю.",
+    "zh-CN": "使用密码学安全的随机数生成密码。"
+  },
+  "diffDesc": {
+    "en": "Compare two texts, line by line. Up to 1,000 lines in each input.",
+    "ru": "Сравнивайте тексты построчно, до 1 000 строк в каждом поле.",
+    "es": "Compara dos textos línea por línea, hasta 1000 líneas por entrada.",
+    "de": "Vergleiche zwei Texte Zeile für Zeile, bis zu 1.000 Zeilen pro Eingabe.",
+    "fr": "Comparez deux textes ligne par ligne, jusqu’à 1 000 lignes par entrée.",
+    "pt-BR": "Compare dois textos linha por linha, com até 1.000 linhas por entrada.",
+    "uk": "Порівнюйте два тексти рядок за рядком, до 1 000 рядків у кожному полі.",
+    "zh-CN": "逐行对比两段文本，每段最多 1,000 行。"
+  },
+  "colorDesc": {
+    "en": "Convert solid colors between HEX, RGB and HSL.",
+    "ru": "Преобразуйте цвета между HEX, RGB и HSL.",
+    "es": "Convierte colores sólidos entre HEX, RGB y HSL.",
+    "de": "Konvertiere deckende Farben zwischen HEX, RGB und HSL.",
+    "fr": "Convertissez des couleurs opaques entre HEX, RGB et HSL.",
+    "pt-BR": "Converta cores opacas entre HEX, RGB e HSL.",
+    "uk": "Перетворюйте непрозорі кольори між HEX, RGB та HSL.",
+    "zh-CN": "在 HEX、RGB 和 HSL 之间转换不透明颜色。"
+  },
+  "jwtDesc": {
+    "en": "Inspect the decoded header and payload of a compact JWT.",
+    "ru": "Просматривайте декодированные заголовок и полезную нагрузку JWT.",
+    "es": "Inspecciona la cabecera y la carga útil decodificadas de un JWT compacto.",
+    "de": "Lies den dekodierten Header und die Nutzdaten eines kompakten JWT.",
+    "fr": "Inspectez l’en-tête et la charge utile décodés d’un JWT compact.",
+    "pt-BR": "Inspecione o cabeçalho e a carga útil decodificados de um JWT compacto.",
+    "uk": "Переглядайте декодовані заголовок і корисне навантаження компактного JWT.",
+    "zh-CN": "查看紧凑格式 JWT 解码后的标头和载荷。"
+  },
+  "urlDesc": {
+    "en": "Encode or decode URL components with percent encoding.",
+    "ru": "Кодируйте и декодируйте компоненты URL с помощью percent-encoding.",
+    "es": "Codifica o decodifica componentes URL mediante codificación porcentual.",
+    "de": "Kodiere oder dekodiere URL-Komponenten mit Prozentkodierung.",
+    "fr": "Encodez ou décodez les composants URL par encodage en pourcentage.",
+    "pt-BR": "Codifique ou decodifique componentes de URL com codificação percentual.",
+    "uk": "Кодуйте або декодуйте компоненти URL за допомогою відсоткового кодування.",
+    "zh-CN": "使用百分号编码对 URL 组件进行编码或解码。"
+  },
+  "unixDesc": {
+    "en": "Convert Unix timestamps to ISO UTC dates and back.",
+    "ru": "Преобразуйте метки времени Unix в даты ISO UTC и обратно.",
+    "es": "Convierte marcas de tiempo Unix a fechas ISO UTC y viceversa.",
+    "de": "Wandle Unix-Zeitstempel in ISO-UTC-Daten um und umgekehrt.",
+    "fr": "Convertissez les horodatages Unix en dates ISO UTC et inversement.",
+    "pt-BR": "Converta timestamps Unix em datas ISO UTC e vice-versa.",
+    "uk": "Перетворюйте мітки часу Unix на дати ISO UTC і навпаки.",
+    "zh-CN": "在 Unix 时间戳和 ISO UTC 日期之间转换。"
+  },
+  "example": {
+    "en": "Try example",
+    "ru": "Пример",
+    "es": "Probar ejemplo",
+    "de": "Beispiel testen",
+    "fr": "Essayer un exemple",
+    "pt-BR": "Testar exemplo",
+    "uk": "Спробувати приклад",
+    "zh-CN": "试用示例"
+  },
+  "input": {
+    "en": "INPUT",
+    "ru": "ВВОД",
+    "es": "ENTRADA",
+    "de": "EINGABE",
+    "fr": "ENTRÉE",
+    "pt-BR": "ENTRADA",
+    "uk": "ВВЕДЕННЯ",
+    "zh-CN": "输入"
+  },
+  "output": {
+    "en": "OUTPUT",
+    "ru": "РЕЗУЛЬТАТ",
+    "es": "RESULTADO",
+    "de": "ERGEBNIS",
+    "fr": "RÉSULTAT",
+    "pt-BR": "RESULTADO",
+    "uk": "РЕЗУЛЬТАТ",
+    "zh-CN": "结果"
+  },
+  "indent": {
+    "en": "Indent",
+    "ru": "Отступ",
+    "es": "Sangría",
+    "de": "Einzug",
+    "fr": "Retrait",
+    "pt-BR": "Recuo",
+    "uk": "Відступ",
+    "zh-CN": "缩进"
+  },
+  "spaces2": {
+    "en": "2 spaces",
+    "ru": "2 пробела",
+    "es": "2 espacios",
+    "de": "2 Leerzeichen",
+    "fr": "2 espaces",
+    "pt-BR": "2 espaços",
+    "uk": "2 пробіли",
+    "zh-CN": "2 个空格"
+  },
+  "spaces4": {
+    "en": "4 spaces",
+    "ru": "4 пробела",
+    "es": "4 espacios",
+    "de": "4 Leerzeichen",
+    "fr": "4 espaces",
+    "pt-BR": "4 espaços",
+    "uk": "4 пробіли",
+    "zh-CN": "4 个空格"
+  },
+  "format": {
+    "en": "Format",
+    "ru": "Форматировать",
+    "es": "Formatear",
+    "de": "Formatieren",
+    "fr": "Formater",
+    "pt-BR": "Formatar",
+    "uk": "Форматувати",
+    "zh-CN": "格式化"
+  },
+  "minify": {
+    "en": "Minify",
+    "ru": "Сжать",
+    "es": "Minificar",
+    "de": "Minimieren",
+    "fr": "Minifier",
+    "pt-BR": "Minificar",
+    "uk": "Стиснути",
+    "zh-CN": "压缩"
+  },
+  "copy": {
+    "en": "Copy result",
+    "ru": "Копировать",
+    "es": "Copiar resultado",
+    "de": "Ergebnis kopieren",
+    "fr": "Copier le résultat",
+    "pt-BR": "Copiar resultado",
+    "uk": "Копіювати результат",
+    "zh-CN": "复制结果"
+  },
+  "clear": {
+    "en": "Clear",
+    "ru": "Очистить",
+    "es": "Borrar",
+    "de": "Löschen",
+    "fr": "Effacer",
+    "pt-BR": "Limpar",
+    "uk": "Очистити",
+    "zh-CN": "清除"
+  },
+  "encode": {
+    "en": "Encode",
+    "ru": "Кодировать",
+    "es": "Codificar",
+    "de": "Kodieren",
+    "fr": "Encoder",
+    "pt-BR": "Codificar",
+    "uk": "Кодувати",
+    "zh-CN": "编码"
+  },
+  "decode": {
+    "en": "Decode",
+    "ru": "Декодировать",
+    "es": "Decodificar",
+    "de": "Dekodieren",
+    "fr": "Décoder",
+    "pt-BR": "Decodificar",
+    "uk": "Декодувати",
+    "zh-CN": "解码"
+  },
+  "useResult": {
+    "en": "Use result",
+    "ru": "Вставить результат",
+    "es": "Usar resultado",
+    "de": "Ergebnis verwenden",
+    "fr": "Utiliser le résultat",
+    "pt-BR": "Usar resultado",
+    "uk": "Використати результат",
+    "zh-CN": "使用结果"
+  },
+  "jsonHint": {
+    "en": "JSON uses JavaScript number precision. Formatting also keeps only the last value of duplicate keys; avoid using it for lossless conversion of such data.",
+    "ru": "JSON ограничен точностью чисел JavaScript. При повторяющихся ключах сохраняется только последнее значение; не используйте для преобразования без потерь таких данных.",
+    "es": "JSON usa la precisión numérica de JavaScript. Al formatear se conserva solo el último valor de cada clave duplicada; no lo uses para conversiones sin pérdida de esos datos.",
+    "de": "JSON verwendet die Zahlengenauigkeit von JavaScript. Bei doppelten Schlüsseln bleibt nur der letzte Wert erhalten; verwende dies nicht zur verlustfreien Umwandlung solcher Daten.",
+    "fr": "JSON utilise la précision numérique de JavaScript. Pour les clés en double, seule la dernière valeur est conservée ; n’utilisez pas cet outil pour une conversion sans perte de telles données.",
+    "pt-BR": "JSON usa a precisão numérica do JavaScript. Ao formatar, apenas o último valor de cada chave duplicada é mantido; não use para conversão sem perdas desses dados.",
+    "uk": "JSON обмежений точністю чисел JavaScript. Для повторюваних ключів зберігається лише останнє значення; не використовуйте для перетворення таких даних без втрат.",
+    "zh-CN": "JSON 使用 JavaScript 数值精度。格式化时重复键仅保留最后一个值；请勿用于此类数据的无损转换。"
+  },
+  "base64Hint": {
+    "en": "Base64 is not encryption. Decoding is limited to valid UTF-8 text, not arbitrary binary files.",
+    "ru": "Base64 — не шифрование. Декодирование поддерживает только корректный текст UTF-8, не произвольные бинарные файлы.",
+    "es": "Base64 no es cifrado. La decodificación se limita al texto UTF-8 válido, no a archivos binarios arbitrarios.",
+    "de": "Base64 ist keine Verschlüsselung. Die Dekodierung unterstützt nur gültigen UTF-8-Text, keine beliebigen Binärdateien.",
+    "fr": "Base64 n’est pas un chiffrement. Le décodage est limité au texte UTF-8 valide, pas aux fichiers binaires arbitraires.",
+    "pt-BR": "Base64 não é criptografia. A decodificação é limitada a texto UTF-8 válido, não a arquivos binários arbitrários.",
+    "uk": "Base64 — не шифрування. Декодування підтримує тільки коректний текст UTF-8, а не довільні двійкові файли.",
+    "zh-CN": "Base64 不是加密。解码仅支持有效的 UTF-8 文本，不支持任意二进制文件。"
+  },
+  "urlSafe": {
+    "en": "URL-safe encoding",
+    "ru": "Кодирование URL-safe",
+    "es": "Codificación segura para URL",
+    "de": "URL-sichere Kodierung",
+    "fr": "Encodage compatible URL",
+    "pt-BR": "Codificação segura para URL",
+    "uk": "URL-безпечне кодування",
+    "zh-CN": "URL 安全编码"
+  },
+  "uuidCount": {
+    "en": "NUMBER OF UUIDS",
+    "ru": "КОЛИЧЕСТВО UUID",
+    "es": "NÚMERO DE UUID",
+    "de": "ANZAHL DER UUIDS",
+    "fr": "NOMBRE D’UUID",
+    "pt-BR": "QUANTIDADE DE UUIDS",
+    "uk": "КІЛЬКІСТЬ UUID",
+    "zh-CN": "UUID 数量"
+  },
+  "genUuid": {
+    "en": "Generate UUIDs",
+    "ru": "Создать UUID",
+    "es": "Generar UUID",
+    "de": "UUIDs erzeugen",
+    "fr": "Générer des UUID",
+    "pt-BR": "Gerar UUIDs",
+    "uk": "Створити UUID",
+    "zh-CN": "生成 UUID"
+  },
+  "passwordLen": {
+    "en": "PASSWORD LENGTH",
+    "ru": "ДЛИНА ПАРОЛЯ",
+    "es": "LONGITUD DE CONTRASEÑA",
+    "de": "PASSWORTLÄNGE",
+    "fr": "LONGUEUR DU MOT DE PASSE",
+    "pt-BR": "TAMANHO DA SENHA",
+    "uk": "ДОВЖИНА ПАРОЛЯ",
+    "zh-CN": "密码长度"
+  },
+  "groups": {
+    "en": "CHARACTER GROUPS",
+    "ru": "НАБОРЫ СИМВОЛОВ",
+    "es": "GRUPOS DE CARACTERES",
+    "de": "ZEICHENGRUPPEN",
+    "fr": "GROUPES DE CARACTÈRES",
+    "pt-BR": "GRUPOS DE CARACTERES",
+    "uk": "ГРУПИ СИМВОЛІВ",
+    "zh-CN": "字符组"
+  },
+  "lower": {
+    "en": "Lowercase (a–z)",
+    "ru": "Строчные (a–z)",
+    "es": "Minúsculas (a–z)",
+    "de": "Kleinbuchstaben (a–z)",
+    "fr": "Minuscules (a–z)",
+    "pt-BR": "Minúsculas (a–z)",
+    "uk": "Малі літери (a–z)",
+    "zh-CN": "小写字母 (a–z)"
+  },
+  "upper": {
+    "en": "Uppercase (A–Z)",
+    "ru": "Заглавные (A–Z)",
+    "es": "Mayúsculas (A–Z)",
+    "de": "Großbuchstaben (A–Z)",
+    "fr": "Majuscules (A–Z)",
+    "pt-BR": "Maiúsculas (A–Z)",
+    "uk": "Великі літери (A–Z)",
+    "zh-CN": "大写字母 (A–Z)"
+  },
+  "digits": {
+    "en": "Numbers (0–9)",
+    "ru": "Цифры (0–9)",
+    "es": "Números (0–9)",
+    "de": "Ziffern (0–9)",
+    "fr": "Chiffres (0–9)",
+    "pt-BR": "Números (0–9)",
+    "uk": "Цифри (0–9)",
+    "zh-CN": "数字 (0–9)"
+  },
+  "symbols": {
+    "en": "Symbols (!@#)",
+    "ru": "Символы (!@#)",
+    "es": "Símbolos (!@#)",
+    "de": "Sonderzeichen (!@#)",
+    "fr": "Symboles (!@#)",
+    "pt-BR": "Símbolos (!@#)",
+    "uk": "Символи (!@#)",
+    "zh-CN": "符号 (!@#)"
+  },
+  "genPassword": {
+    "en": "Generate password",
+    "ru": "Создать пароль",
+    "es": "Generar contraseña",
+    "de": "Passwort erzeugen",
+    "fr": "Générer un mot de passe",
+    "pt-BR": "Gerar senha",
+    "uk": "Створити пароль",
+    "zh-CN": "生成密码"
+  },
+  "passwordHint": {
+    "en": "Passwords aren’t saved by this app. Your operating system may retain copied values in its clipboard history.",
+    "ru": "Приложение не сохраняет пароли. Операционная система может хранить скопированные значения в истории буфера обмена.",
+    "es": "Esta app no guarda contraseñas. El sistema operativo puede conservar los valores copiados en el historial del portapapeles.",
+    "de": "Diese App speichert keine Passwörter. Das Betriebssystem kann kopierte Werte im Verlauf der Zwischenablage speichern.",
+    "fr": "L’application ne conserve aucun mot de passe. Le système d’exploitation peut garder les valeurs copiées dans l’historique du presse-papiers.",
+    "pt-BR": "O aplicativo não salva senhas. O sistema operacional pode manter valores copiados no histórico da área de transferência.",
+    "uk": "Застосунок не зберігає паролі. Операційна система може зберігати скопійовані значення в історії буфера обміну.",
+    "zh-CN": "本应用不会保存密码。操作系统可能会在剪贴板历史记录中保留复制的值。"
+  },
+  "oldText": {
+    "en": "ORIGINAL TEXT",
+    "ru": "ИСХОДНЫЙ ТЕКСТ",
+    "es": "TEXTO ORIGINAL",
+    "de": "URSPRUNGSTEXT",
+    "fr": "TEXTE ORIGINAL",
+    "pt-BR": "TEXTO ORIGINAL",
+    "uk": "ПОЧАТКОВИЙ ТЕКСТ",
+    "zh-CN": "原始文本"
+  },
+  "newText": {
+    "en": "UPDATED TEXT",
+    "ru": "НОВЫЙ ТЕКСТ",
+    "es": "TEXTO ACTUALIZADO",
+    "de": "NEUER TEXT",
+    "fr": "TEXTE MODIFIÉ",
+    "pt-BR": "TEXTO ATUALIZADO",
+    "uk": "ОНОВЛЕНИЙ ТЕКСТ",
+    "zh-CN": "更新后的文本"
+  },
+  "compare": {
+    "en": "Compare",
+    "ru": "Сравнить",
+    "es": "Comparar",
+    "de": "Vergleichen",
+    "fr": "Comparer",
+    "pt-BR": "Comparar",
+    "uk": "Порівняти",
+    "zh-CN": "对比"
+  },
+  "changes": {
+    "en": "CHANGES",
+    "ru": "ИЗМЕНЕНИЯ",
+    "es": "CAMBIOS",
+    "de": "ÄNDERUNGEN",
+    "fr": "MODIFICATIONS",
+    "pt-BR": "ALTERAÇÕES",
+    "uk": "ЗМІНИ",
+    "zh-CN": "变更"
+  },
+  "diffHint": {
+    "en": "Removed lines start with −, added lines with +. The result is a readable comparison, not a Git patch.",
+    "ru": "Удалённые строки начинаются с −, добавленные — с +. Результат — читаемое сравнение, а не Git-патч.",
+    "es": "Las líneas eliminadas empiezan con − y las añadidas con +. El resultado es una comparación legible, no un parche Git.",
+    "de": "Entfernte Zeilen beginnen mit −, hinzugefügte mit +. Das Ergebnis ist ein lesbarer Vergleich, kein Git-Patch.",
+    "fr": "Les lignes supprimées commencent par −, les lignes ajoutées par +. Le résultat est une comparaison lisible, pas un patch Git.",
+    "pt-BR": "As linhas removidas começam com − e as adicionadas com +. O resultado é uma comparação legível, não um patch do Git.",
+    "uk": "Видалені рядки починаються з −, додані — з +. Результат є зручним для читання порівнянням, а не Git-патчем.",
+    "zh-CN": "删除的行以 − 开头，新增的行以 + 开头。结果是可读的文本对比，不是 Git 补丁。"
+  },
+  "colorInput": {
+    "en": "HEX OR RGB",
+    "ru": "HEX ИЛИ RGB",
+    "es": "HEX O RGB",
+    "de": "HEX ODER RGB",
+    "fr": "HEX OU RGB",
+    "pt-BR": "HEX OU RGB",
+    "uk": "HEX АБО RGB",
+    "zh-CN": "HEX 或 RGB"
+  },
+  "convert": {
+    "en": "Convert",
+    "ru": "Преобразовать",
+    "es": "Convertir",
+    "de": "Konvertieren",
+    "fr": "Convertir",
+    "pt-BR": "Converter",
+    "uk": "Перетворити",
+    "zh-CN": "转换"
+  },
+  "colorHint": {
+    "en": "Accepts #RGB, #RRGGBB and decimal rgb() input. Alpha channels and named colors are not supported.",
+    "ru": "Допустимы #RGB, #RRGGBB и десятичный rgb(). Прозрачность и названия цветов не поддерживаются.",
+    "es": "Admite #RGB, #RRGGBB y rgb() decimal. No admite canales alfa ni nombres de colores.",
+    "de": "Unterstützt #RGB, #RRGGBB und dezimales rgb(). Alphakanäle und Farbnamen werden nicht unterstützt.",
+    "fr": "Accepte #RGB, #RRGGBB et rgb() décimal. Les canaux alpha et les noms de couleurs ne sont pas pris en charge.",
+    "pt-BR": "Aceita #RGB, #RRGGBB e rgb() decimal. Canais alfa e nomes de cores não são aceitos.",
+    "uk": "Підтримуються #RGB, #RRGGBB та десятковий rgb(). Прозорість і назви кольорів не підтримуються.",
+    "zh-CN": "支持 #RGB、#RRGGBB 和十进制 rgb()。不支持 Alpha 通道或颜色名称。"
+  },
+  "jwtHint": {
+    "en": "Decoding does not verify the signature or validate the claims. Never treat decoded values as trusted; avoid pasting real tokens on shared devices.",
+    "ru": "Декодирование не проверяет подпись или утверждения (claims). Не доверяйте декодированным значениям; не вставляйте настоящие токены на общих устройствах.",
+    "es": "La decodificación no verifica la firma ni valida las declaraciones. No confíes en los valores decodificados y evita pegar tokens reales en dispositivos compartidos.",
+    "de": "Die Dekodierung prüft weder die Signatur noch die Claims. Vertraue dekodierten Werten nicht und füge keine echten Tokens auf gemeinsam genutzten Geräten ein.",
+    "fr": "Le décodage ne vérifie ni la signature ni les déclarations. Ne faites pas confiance aux valeurs décodées ; évitez de coller de vrais jetons sur un appareil partagé.",
+    "pt-BR": "A decodificação não verifica a assinatura nem valida as declarações (claims). Não confie nos valores decodificados e evite colar tokens reais em dispositivos compartilhados.",
+    "uk": "Декодування не перевіряє підпис і твердження (claims). Не довіряйте декодованим даним; не вставляйте справжні токени на спільних пристроях.",
+    "zh-CN": "解码不会验证签名或校验声明（claims）。请勿信任解码后的值，并避免在共享设备上粘贴真实令牌。"
+  },
+  "urlHint": {
+    "en": "Use component encoding for individual query parameters. Form mode represents spaces with +; literal + is encoded as %2B.",
+    "ru": "Режим предназначен для отдельных параметров URL. В режиме форм пробелы заменяются на +, а символ + кодируется как %2B.",
+    "es": "Usa la codificación de componentes para parámetros individuales de consulta. El modo formulario representa el espacio con +; el signo + literal se codifica como %2B.",
+    "de": "Kodiere einzelne Abfrageparameter als Komponenten. Im Formularmodus wird ein Leerzeichen zu +; ein echtes + wird als %2B kodiert.",
+    "fr": "Encodez les paramètres de requête individuellement. En mode formulaire, les espaces deviennent + ; un caractère + littéral est encodé en %2B.",
+    "pt-BR": "Use a codificação de componentes para parâmetros individuais de consulta. No modo formulário, espaços viram +; um + literal é codificado como %2B.",
+    "uk": "Кодуйте окремі параметри запиту як компоненти. У режимі форми пробіл позначається +, а буквальний + кодується як %2B.",
+    "zh-CN": "对各个查询参数单独进行组件编码。表单模式下空格表示为 +，原始 + 字符编码为 %2B。"
+  },
+  "formMode": {
+    "en": "Form mode (space as +)",
+    "ru": "Режим формы (пробел как +)",
+    "es": "Modo formulario (espacio como +)",
+    "de": "Formularmodus (Leerzeichen als +)",
+    "fr": "Mode formulaire (espace en +)",
+    "pt-BR": "Modo formulário (espaço como +)",
+    "uk": "Режим форми (пробіл як +)",
+    "zh-CN": "表单模式（空格转为 +）"
+  },
+  "unit": {
+    "en": "Unit",
+    "ru": "Единица",
+    "es": "Unidad",
+    "de": "Einheit",
+    "fr": "Unité",
+    "pt-BR": "Unidade",
+    "uk": "Одиниця",
+    "zh-CN": "单位"
+  },
+  "seconds": {
+    "en": "Seconds",
+    "ru": "Секунды",
+    "es": "Segundos",
+    "de": "Sekunden",
+    "fr": "Secondes",
+    "pt-BR": "Segundos",
+    "uk": "Секунди",
+    "zh-CN": "秒"
+  },
+  "milliseconds": {
+    "en": "Milliseconds",
+    "ru": "Миллисекунды",
+    "es": "Milisegundos",
+    "de": "Millisekunden",
+    "fr": "Millisecondes",
+    "pt-BR": "Milissegundos",
+    "uk": "Мілісекунди",
+    "zh-CN": "毫秒"
+  },
+  "toUtc": {
+    "en": "Unix → UTC",
+    "ru": "Unix → UTC",
+    "es": "Unix → UTC",
+    "de": "Unix → UTC",
+    "fr": "Unix → UTC",
+    "pt-BR": "Unix → UTC",
+    "uk": "Unix → UTC",
+    "zh-CN": "Unix → UTC"
+  },
+  "toUnix": {
+    "en": "ISO → Unix",
+    "ru": "ISO → Unix",
+    "es": "ISO → Unix",
+    "de": "ISO → Unix",
+    "fr": "ISO → Unix",
+    "pt-BR": "ISO → Unix",
+    "uk": "ISO → Unix",
+    "zh-CN": "ISO → Unix"
+  },
+  "now": {
+    "en": "Now",
+    "ru": "Сейчас",
+    "es": "Ahora",
+    "de": "Jetzt",
+    "fr": "Maintenant",
+    "pt-BR": "Agora",
+    "uk": "Зараз",
+    "zh-CN": "当前时间"
+  },
+  "unixHint": {
+    "en": "For ISO input, include a timezone such as Z or +03:00. Seconds can have up to three decimal places; milliseconds must be integers.",
+    "ru": "Для ISO укажите часовой пояс, например Z или +03:00. Секунды могут содержать до трёх десятичных знаков; миллисекунды — целые.",
+    "es": "Para una fecha ISO, incluye una zona horaria como Z o +03:00. Los segundos pueden tener hasta tres decimales; los milisegundos deben ser enteros.",
+    "de": "Gib bei ISO-Daten eine Zeitzone wie Z oder +03:00 an. Sekunden dürfen bis zu drei Nachkommastellen haben; Millisekunden müssen ganzzahlig sein.",
+    "fr": "Pour une date ISO, indiquez un fuseau tel que Z ou +03:00. Les secondes peuvent comporter trois décimales au maximum ; les millisecondes doivent être entières.",
+    "pt-BR": "Para datas ISO, inclua um fuso horário como Z ou +03:00. Segundos podem ter até três casas decimais; milissegundos devem ser inteiros.",
+    "uk": "Для дати ISO вкажіть часовий пояс, наприклад Z або +03:00. Секунди можуть мати до трьох десяткових знаків; мілісекунди мають бути цілими.",
+    "zh-CN": "输入 ISO 日期时，请包含 Z 或 +03:00 等时区。秒最多支持三位小数，毫秒必须为整数。"
+  },
+  "report": {
+    "en": "Report an issue",
+    "ru": "Сообщить об ошибке",
+    "es": "Informar de un problema",
+    "de": "Fehler melden",
+    "fr": "Signaler un problème",
+    "pt-BR": "Relatar um problema",
+    "uk": "Повідомити про проблему",
+    "zh-CN": "报告问题"
+  },
+  "license": {
+    "en": "MIT License",
+    "ru": "Лицензия MIT",
+    "es": "Licencia MIT",
+    "de": "MIT-Lizenz",
+    "fr": "Licence MIT",
+    "pt-BR": "Licença MIT",
+    "uk": "Ліцензія MIT",
+    "zh-CN": "MIT 许可证"
+  },
+  "offlineCheck": {
+    "en": "Preparing offline mode…",
+    "ru": "Подготовка офлайн-режима…",
+    "es": "Preparando el modo sin conexión…",
+    "de": "Offline-Modus wird vorbereitet…",
+    "fr": "Préparation du mode hors ligne…",
+    "pt-BR": "Preparando o modo offline…",
+    "uk": "Підготовка офлайн-режиму…",
+    "zh-CN": "正在准备离线模式…"
+  },
+  "offlineReady": {
+    "en": "Offline ready",
+    "ru": "Готово к офлайн-работе",
+    "es": "Listo sin conexión",
+    "de": "Offline verfügbar",
+    "fr": "Prêt hors ligne",
+    "pt-BR": "Pronto para usar offline",
+    "uk": "Готово до роботи офлайн",
+    "zh-CN": "离线模式已就绪"
+  },
+  "offlineUnavailable": {
+    "en": "Offline unavailable",
+    "ru": "Офлайн недоступен",
+    "es": "Modo sin conexión no disponible",
+    "de": "Offline-Modus nicht verfügbar",
+    "fr": "Mode hors ligne indisponible",
+    "pt-BR": "Modo offline indisponível",
+    "uk": "Офлайн-режим недоступний",
+    "zh-CN": "离线模式不可用"
+  },
+  "offlineUpdate": {
+    "en": "Update ready — close and reopen",
+    "ru": "Обновление готово — закройте и откройте приложение",
+    "es": "Actualización lista: cierra y vuelve a abrir",
+    "de": "Update bereit – schließen und erneut öffnen",
+    "fr": "Mise à jour prête : fermez puis rouvrez",
+    "pt-BR": "Atualização pronta — feche e reabra",
+    "uk": "Оновлення готове — закрийте й відкрийте знову",
+    "zh-CN": "更新已就绪，请关闭后重新打开"
+  },
+  "installTitle": {
+    "en": "Install on your device",
+    "ru": "Установить на устройство",
+    "es": "Instalar en tu dispositivo",
+    "de": "Auf deinem Gerät installieren",
+    "fr": "Installer sur votre appareil",
+    "pt-BR": "Instalar no seu dispositivo",
+    "uk": "Установити на пристрій",
+    "zh-CN": "安装到设备"
+  },
+  "installHelp": {
+    "en": "On iPhone: open in Safari, tap Share, choose Add to Home Screen, then Open as Web App and Add. On other devices, use the browser’s install option if available. Open once online to prepare offline mode.",
+    "ru": "На iPhone: откройте в Safari, нажмите «Поделиться», выберите «На экран Домой», включите «Открыть как веб-приложение» и нажмите «Добавить». На других устройствах используйте установку из меню браузера, если она доступна. Сначала откройте сайт с интернетом.",
+    "es": "En iPhone: abre Safari, toca Compartir, selecciona Añadir a pantalla de inicio, activa Abrir como app web y toca Añadir. En otros dispositivos, usa la opción de instalación del navegador si está disponible. Abre la app una vez con conexión para preparar el modo sin conexión.",
+    "de": "Auf dem iPhone: Öffne die Seite in Safari, tippe auf Teilen, wähle Zum Home-Bildschirm, aktiviere Als Web-App öffnen und tippe auf Hinzufügen. Verwende auf anderen Geräten die Installationsoption des Browsers, falls vorhanden. Öffne die App einmal online, um den Offline-Modus vorzubereiten.",
+    "fr": "Sur iPhone : ouvrez Safari, touchez Partager, choisissez Sur l’écran d’accueil, activez Ouvrir comme app web puis touchez Ajouter. Sur les autres appareils, utilisez l’option d’installation du navigateur si disponible. Ouvrez l’application une fois en ligne pour préparer le mode hors ligne.",
+    "pt-BR": "No iPhone: abra o Safari, toque em Compartilhar, escolha Adicionar à Tela de Início, ative Abrir como App da Web e toque em Adicionar. Em outros dispositivos, use a opção de instalação do navegador, se disponível. Abra o app online uma vez para preparar o modo offline.",
+    "uk": "На iPhone: відкрийте Safari, натисніть «Поділитися», виберіть «На початковий екран», увімкніть відкриття як вебзастосунку й натисніть «Додати». На інших пристроях скористайтеся опцією встановлення в браузері, якщо вона доступна. Спочатку відкрийте застосунок онлайн для підготовки офлайн-режиму.",
+    "zh-CN": "在 iPhone 上：使用 Safari 打开，轻点“分享”，选择“添加到主屏幕”，启用“作为网页 App 打开”，然后轻点“添加”。在其他设备上，如果浏览器提供安装选项，请使用该选项。首次联网打开应用以准备离线模式。"
+  },
+  "jsonPlaceholder": {
+    "en": "Formatted JSON appears here",
+    "ru": "Здесь появится JSON",
+    "es": "Aquí aparecerá el JSON formateado",
+    "de": "Hier erscheint das formatierte JSON",
+    "fr": "Le JSON formaté apparaîtra ici",
+    "pt-BR": "O JSON formatado aparecerá aqui",
+    "uk": "Тут з’явиться форматований JSON",
+    "zh-CN": "格式化后的 JSON 将显示在此处"
+  },
+  "base64Placeholder": {
+    "en": "Paste text or Base64",
+    "ru": "Вставьте текст или Base64",
+    "es": "Pega texto o Base64",
+    "de": "Text oder Base64 einfügen",
+    "fr": "Collez du texte ou du Base64",
+    "pt-BR": "Cole texto ou Base64",
+    "uk": "Вставте текст або Base64",
+    "zh-CN": "粘贴文本或 Base64"
+  },
+  "resultPlaceholder": {
+    "en": "Result appears here",
+    "ru": "Здесь появится результат",
+    "es": "Aquí aparecerá el resultado",
+    "de": "Hier erscheint das Ergebnis",
+    "fr": "Le résultat apparaîtra ici",
+    "pt-BR": "O resultado aparecerá aqui",
+    "uk": "Тут з’явиться результат",
+    "zh-CN": "结果将显示在此处"
+  },
+  "uuidPlaceholder": {
+    "en": "Generated UUIDs appear here",
+    "ru": "Здесь появятся UUID",
+    "es": "Aquí aparecerán los UUID",
+    "de": "Hier erscheinen die UUIDs",
+    "fr": "Les UUID apparaîtront ici",
+    "pt-BR": "Os UUIDs aparecerão aqui",
+    "uk": "Тут з’являться UUID",
+    "zh-CN": "生成的 UUID 将显示在此处"
+  },
+  "passwordPlaceholder": {
+    "en": "Your password appears here",
+    "ru": "Здесь появится пароль",
+    "es": "Aquí aparecerá tu contraseña",
+    "de": "Hier erscheint dein Passwort",
+    "fr": "Votre mot de passe apparaîtra ici",
+    "pt-BR": "Sua senha aparecerá aqui",
+    "uk": "Тут з’явиться ваш пароль",
+    "zh-CN": "密码将显示在此处"
+  },
+  "oldPlaceholder": {
+    "en": "Paste original text",
+    "ru": "Вставьте исходный текст",
+    "es": "Pega el texto original",
+    "de": "Ursprungstext einfügen",
+    "fr": "Collez le texte original",
+    "pt-BR": "Cole o texto original",
+    "uk": "Вставте початковий текст",
+    "zh-CN": "粘贴原始文本"
+  },
+  "newPlaceholder": {
+    "en": "Paste updated text",
+    "ru": "Вставьте новый текст",
+    "es": "Pega el texto actualizado",
+    "de": "Neuen Text einfügen",
+    "fr": "Collez le texte modifié",
+    "pt-BR": "Cole o texto atualizado",
+    "uk": "Вставте оновлений текст",
+    "zh-CN": "粘贴更新后的文本"
+  },
+  "jwtPlaceholder": {
+    "en": "Paste a compact JWT",
+    "ru": "Вставьте компактный JWT",
+    "es": "Pega un JWT compacto",
+    "de": "Kompaktes JWT einfügen",
+    "fr": "Collez un JWT compact",
+    "pt-BR": "Cole um JWT compacto",
+    "uk": "Вставте компактний JWT",
+    "zh-CN": "粘贴紧凑格式 JWT"
+  },
+  "urlPlaceholder": {
+    "en": "Paste a URL component",
+    "ru": "Вставьте компонент URL",
+    "es": "Pega un componente URL",
+    "de": "URL-Komponente einfügen",
+    "fr": "Collez un composant URL",
+    "pt-BR": "Cole um componente de URL",
+    "uk": "Вставте компонент URL",
+    "zh-CN": "粘贴 URL 组件"
+  },
+  "unixPlaceholder": {
+    "en": "Timestamp or ISO date",
+    "ru": "Метка времени или дата ISO",
+    "es": "Marca de tiempo o fecha ISO",
+    "de": "Zeitstempel oder ISO-Datum",
+    "fr": "Horodatage ou date ISO",
+    "pt-BR": "Timestamp ou data ISO",
+    "uk": "Мітка часу або дата ISO",
+    "zh-CN": "时间戳或 ISO 日期"
+  },
+  "navAria": {
+    "en": "Developer tools",
+    "ru": "Инструменты разработчика",
+    "es": "Herramientas de desarrollo",
+    "de": "Entwicklertools",
+    "fr": "Outils de développement",
+    "pt-BR": "Ferramentas de desenvolvimento",
+    "uk": "Інструменти розробника",
+    "zh-CN": "开发者工具"
+  },
+  "workspaceAria": {
+    "en": "Tool workspace",
+    "ru": "Рабочая область",
+    "es": "Área de trabajo",
+    "de": "Arbeitsbereich",
+    "fr": "Espace de travail",
+    "pt-BR": "Área de trabalho",
+    "uk": "Робоча область",
+    "zh-CN": "工具工作区"
+  },
+  "homeAria": {
+    "en": "PushOff Toolkit home",
+    "ru": "Главная PushOff Toolkit",
+    "es": "Inicio de PushOff Toolkit",
+    "de": "PushOff Toolkit Startseite",
+    "fr": "Accueil de PushOff Toolkit",
+    "pt-BR": "Página inicial do PushOff Toolkit",
+    "uk": "Головна сторінка PushOff Toolkit",
+    "zh-CN": "PushOff Toolkit 首页"
+  },
+  "diffPlaceholder": {
+    "en": "Comparison appears here",
+    "ru": "Здесь появится сравнение",
+    "es": "Aquí aparecerá la comparación",
+    "de": "Hier erscheint der Vergleich",
+    "fr": "La comparaison apparaîtra ici",
+    "pt-BR": "A comparação aparecerá aqui",
+    "uk": "Тут з’явиться порівняння",
+    "zh-CN": "对比结果将显示在此处"
+  },
+  "noColor": {
+    "en": "No color selected",
+    "ru": "Цвет не выбран",
+    "es": "Ningún color seleccionado",
+    "de": "Keine Farbe ausgewählt",
+    "fr": "Aucune couleur sélectionnée",
+    "pt-BR": "Nenhuma cor selecionada",
+    "uk": "Колір не вибрано",
+    "zh-CN": "尚未选择颜色"
+  },
+  "langAria": {
+    "en": "Interface language",
+    "ru": "Язык интерфейса",
+    "es": "Idioma de la interfaz",
+    "de": "Sprache der Oberfläche",
+    "fr": "Langue de l’interface",
+    "pt-BR": "Idioma da interface",
+    "uk": "Мова інтерфейсу",
+    "zh-CN": "界面语言"
+  },
+  "validJson": {
+    "en": "Valid JSON · {0} characters",
+    "ru": "Корректный JSON · символов: {0}",
+    "es": "JSON válido · {0} caracteres",
+    "de": "Gültiges JSON · {0} Zeichen",
+    "fr": "JSON valide · {0} caractères",
+    "pt-BR": "JSON válido · {0} caracteres",
+    "uk": "Коректний JSON · символів: {0}",
+    "zh-CN": "有效 JSON · {0} 个字符"
+  },
+  "encoded": {
+    "en": "Encoded · {0} characters",
+    "ru": "Закодировано · символов: {0}",
+    "es": "Codificado · {0} caracteres",
+    "de": "Kodiert · {0} Zeichen",
+    "fr": "Encodé · {0} caractères",
+    "pt-BR": "Codificado · {0} caracteres",
+    "uk": "Закодовано · символів: {0}",
+    "zh-CN": "已编码 · {0} 个字符"
+  },
+  "decoded": {
+    "en": "Decoded · {0} characters",
+    "ru": "Декодировано · символов: {0}",
+    "es": "Decodificado · {0} caracteres",
+    "de": "Dekodiert · {0} Zeichen",
+    "fr": "Décodé · {0} caractères",
+    "pt-BR": "Decodificado · {0} caracteres",
+    "uk": "Декодовано · символів: {0}",
+    "zh-CN": "已解码 · {0} 个字符"
+  },
+  "uuidGenerated": {
+    "en": "{0} UUIDs generated",
+    "ru": "Создано UUID: {0}",
+    "es": "UUID generados: {0}",
+    "de": "UUIDs erzeugt: {0}",
+    "fr": "UUID générés : {0}",
+    "pt-BR": "UUIDs gerados: {0}",
+    "uk": "Створено UUID: {0}",
+    "zh-CN": "已生成 {0} 个 UUID"
+  },
+  "passwordGenerated": {
+    "en": "Password generated · {0} characters",
+    "ru": "Пароль создан · символов: {0}",
+    "es": "Contraseña generada · {0} caracteres",
+    "de": "Passwort erzeugt · {0} Zeichen",
+    "fr": "Mot de passe généré · {0} caractères",
+    "pt-BR": "Senha gerada · {0} caracteres",
+    "uk": "Пароль створено · символів: {0}",
+    "zh-CN": "密码已生成 · {0} 个字符"
+  },
+  "diffStatus": {
+    "en": "+{0} added · −{1} removed",
+    "ru": "+{0} добавлено · −{1} удалено",
+    "es": "+{0} añadidas · −{1} eliminadas",
+    "de": "+{0} hinzugefügt · −{1} entfernt",
+    "fr": "+{0} ajoutées · −{1} supprimées",
+    "pt-BR": "+{0} adicionadas · −{1} removidas",
+    "uk": "+{0} додано · −{1} видалено",
+    "zh-CN": "新增 +{0} 行 · 删除 −{1} 行"
+  },
+  "emptyDiff": {
+    "en": "Both inputs are empty.",
+    "ru": "Оба поля пустые.",
+    "es": "Ambas entradas están vacías.",
+    "de": "Beide Eingaben sind leer.",
+    "fr": "Les deux entrées sont vides.",
+    "pt-BR": "As duas entradas estão vazias.",
+    "uk": "Обидва поля порожні.",
+    "zh-CN": "两个输入框均为空。"
+  },
+  "colorConverted": {
+    "en": "Color converted",
+    "ru": "Цвет преобразован",
+    "es": "Color convertido",
+    "de": "Farbe konvertiert",
+    "fr": "Couleur convertie",
+    "pt-BR": "Cor convertida",
+    "uk": "Колір перетворено",
+    "zh-CN": "颜色已转换"
+  },
+  "colorPreview": {
+    "en": "Color preview: {0}",
+    "ru": "Цвет: {0}",
+    "es": "Vista previa: {0}",
+    "de": "Farbvorschau: {0}",
+    "fr": "Aperçu de la couleur : {0}",
+    "pt-BR": "Prévia da cor: {0}",
+    "uk": "Попередній перегляд: {0}",
+    "zh-CN": "颜色预览：{0}"
+  },
+  "jwtDecoded": {
+    "en": "Decoded only — signature not verified",
+    "ru": "Декодировано — подпись не проверена",
+    "es": "Solo decodificado; firma no verificada",
+    "de": "Nur dekodiert – Signatur nicht geprüft",
+    "fr": "Décodage uniquement — signature non vérifiée",
+    "pt-BR": "Apenas decodificado — assinatura não verificada",
+    "uk": "Лише декодовано — підпис не перевірено",
+    "zh-CN": "仅已解码，未验证签名"
+  },
+  "unixConverted": {
+    "en": "Time converted",
+    "ru": "Время преобразовано",
+    "es": "Tiempo convertido",
+    "de": "Zeit konvertiert",
+    "fr": "Temps converti",
+    "pt-BR": "Tempo convertido",
+    "uk": "Час перетворено",
+    "zh-CN": "时间已转换"
+  },
+  "copied": {
+    "en": "Copied to clipboard",
+    "ru": "Скопировано в буфер обмена",
+    "es": "Copiado al portapapeles",
+    "de": "In die Zwischenablage kopiert",
+    "fr": "Copié dans le presse-papiers",
+    "pt-BR": "Copiado para a área de transferência",
+    "uk": "Скопійовано в буфер обміну",
+    "zh-CN": "已复制到剪贴板"
+  },
+  "manualCopy": {
+    "en": "Automatic copy unavailable. Copy the selected result manually.",
+    "ru": "Автоматическое копирование недоступно. Скопируйте выделенный результат вручную.",
+    "es": "La copia automática no está disponible. Copia manualmente el resultado seleccionado.",
+    "de": "Automatisches Kopieren nicht verfügbar. Kopiere das ausgewählte Ergebnis manuell.",
+    "fr": "Copie automatique indisponible. Copiez manuellement le résultat sélectionné.",
+    "pt-BR": "Cópia automática indisponível. Copie manualmente o resultado selecionado.",
+    "uk": "Автоматичне копіювання недоступне. Скопіюйте вибраний результат вручну.",
+    "zh-CN": "无法自动复制，请手动复制选中的结果。"
+  },
+  "invalidJson": {
+    "en": "Invalid JSON. Check the input syntax.",
+    "ru": "Некорректный JSON. Проверьте синтаксис.",
+    "es": "JSON no válido. Comprueba la sintaxis de entrada.",
+    "de": "Ungültiges JSON. Prüfe die Eingabesyntax.",
+    "fr": "JSON invalide. Vérifiez la syntaxe de l’entrée.",
+    "pt-BR": "JSON inválido. Verifique a sintaxe da entrada.",
+    "uk": "Некоректний JSON. Перевірте синтаксис вхідних даних.",
+    "zh-CN": "JSON 无效，请检查输入语法。"
+  },
+  "unknownError": {
+    "en": "Something went wrong. Check the input.",
+    "ru": "Не удалось обработать ввод. Проверьте данные.",
+    "es": "Ha ocurrido un error. Comprueba la entrada.",
+    "de": "Ein Fehler ist aufgetreten. Prüfe die Eingabe.",
+    "fr": "Une erreur s’est produite. Vérifiez l’entrée.",
+    "pt-BR": "Ocorreu um erro. Verifique a entrada.",
+    "uk": "Сталася помилка. Перевірте вхідні дані.",
+    "zh-CN": "发生错误，请检查输入。"
+  },
+  "pageTitle": {
+    "en": "PushOff Toolkit — Developer tools",
+    "ru": "PushOff Toolkit — Инструменты разработчика",
+    "es": "PushOff Toolkit — Herramientas de desarrollo",
+    "de": "PushOff Toolkit — Entwicklertools",
+    "fr": "PushOff Toolkit — Outils de développement",
+    "pt-BR": "PushOff Toolkit — Ferramentas de desenvolvimento",
+    "uk": "PushOff Toolkit — Інструменти розробника",
+    "zh-CN": "PushOff Toolkit — 开发者工具"
+  },
+  "privacyTool": {
+    "en": "Privacy Scanner",
+    "ru": "Сканер приватности",
+    "es": "Escáner de privacidad",
+    "de": "Datenschutz-Scanner",
+    "fr": "Scanner de confidentialité",
+    "pt-BR": "Scanner de privacidade",
+    "uk": "Сканер приватності",
+    "zh-CN": "隐私扫描器"
+  },
+  "privacyDesc": {
+    "en": "Remove common secrets and personal data from text locally.",
+    "ru": "Локально скрывайте распространённые секреты и личные данные в тексте.",
+    "es": "Oculta secretos y datos personales localmente.",
+    "de": "Gängige Geheimnisse und persönliche Daten lokal entfernen.",
+    "fr": "Masquez les secrets courants et les données personnelles localement.",
+    "pt-BR": "Oculte segredos comuns e dados pessoais localmente.",
+    "uk": "Локально приховуйте поширені секрети й особисті дані.",
+    "zh-CN": "在本地遮盖常见密钥和个人信息。"
+  },
+  "privacyWarning": {
+    "en": "Detection is heuristic, not exhaustive. Review the result manually before sharing. Encoded or unusual secrets may be missed.",
+    "ru": "Поиск эвристический, не исчерпывающий. Проверьте результат перед отправкой: кодированные и необычные секреты могут остаться.",
+    "es": "La detección no es exhaustiva. Revisa el resultado antes de compartirlo; puede omitir secretos codificados.",
+    "de": "Die Erkennung ist nicht vollständig. Prüfe das Ergebnis vor dem Teilen; kodierte Geheimnisse können übersehen werden.",
+    "fr": "La détection n’est pas exhaustive. Vérifiez le résultat avant de le partager ; des secrets encodés peuvent subsister.",
+    "pt-BR": "A detecção não é completa. Revise antes de compartilhar; segredos codificados podem passar despercebidos.",
+    "uk": "Пошук не вичерпний. Перевірте результат перед поширенням: закодовані секрети можуть залишитися.",
+    "zh-CN": "检测并不全面。分享前请手动检查；编码或特殊格式的密钥可能被遗漏。"
+  },
+  "secretOption": {
+    "en": "Keys, tokens and passwords",
+    "ru": "Ключи, токены и пароли",
+    "es": "Claves, tokens y contraseñas",
+    "de": "Schlüssel, Tokens und Passwörter",
+    "fr": "Clés, jetons et mots de passe",
+    "pt-BR": "Chaves, tokens e senhas",
+    "uk": "Ключі, токени й паролі",
+    "zh-CN": "密钥、令牌和密码"
+  },
+  "emailOption": {
+    "en": "Email addresses",
+    "ru": "Адреса электронной почты",
+    "es": "Correos electrónicos",
+    "de": "E-Mail-Adressen",
+    "fr": "Adresses e-mail",
+    "pt-BR": "Endereços de e-mail",
+    "uk": "Адреси електронної пошти",
+    "zh-CN": "电子邮件地址"
+  },
+  "ipOption": {
+    "en": "IPv4 addresses",
+    "ru": "IPv4-адреса",
+    "es": "Direcciones IPv4",
+    "de": "IPv4-Adressen",
+    "fr": "Adresses IPv4",
+    "pt-BR": "Endereços IPv4",
+    "uk": "IPv4-адреси",
+    "zh-CN": "IPv4 地址"
+  },
+  "cardOption": {
+    "en": "Possible card numbers",
+    "ru": "Возможные номера карт",
+    "es": "Posibles números de tarjeta",
+    "de": "Mögliche Kartennummern",
+    "fr": "Numéros de carte possibles",
+    "pt-BR": "Possíveis números de cartão",
+    "uk": "Можливі номери карток",
+    "zh-CN": "可能的银行卡号"
+  },
+  "scan": {
+    "en": "Scan and redact",
+    "ru": "Найти и скрыть",
+    "es": "Detectar y ocultar",
+    "de": "Erkennen und schwärzen",
+    "fr": "Détecter et masquer",
+    "pt-BR": "Detectar e ocultar",
+    "uk": "Знайти й приховати",
+    "zh-CN": "扫描并遮盖"
+  },
+  "redactStatus": {
+    "en": "Redacted: {0} · secrets {1} · emails {2} · IPs {3} · cards {4}",
+    "ru": "Скрыто: {0} · секреты {1} · почта {2} · IP {3} · карты {4}",
+    "es": "Ocultos: {0} · secretos {1} · correos {2} · IP {3} · tarjetas {4}",
+    "de": "Entfernt: {0} · Geheimnisse {1} · E-Mails {2} · IPs {3} · Karten {4}",
+    "fr": "Masqués : {0} · secrets {1} · e-mails {2} · IP {3} · cartes {4}",
+    "pt-BR": "Ocultados: {0} · segredos {1} · e-mails {2} · IPs {3} · cartões {4}",
+    "uk": "Приховано: {0} · секрети {1} · пошта {2} · IP {3} · картки {4}",
+    "zh-CN": "已遮盖：{0} · 密钥 {1} · 邮件 {2} · IP {3} · 卡号 {4}"
+  },
+  "chain": {
+    "en": "Tool Chains",
+    "ru": "Цепочки инструментов",
+    "es": "Cadenas de herramientas",
+    "de": "Werkzeugketten",
+    "fr": "Chaînes d’outils",
+    "pt-BR": "Cadeias de ferramentas",
+    "uk": "Ланцюжки інструментів",
+    "zh-CN": "工具链"
+  },
+  "chainDesc": {
+    "en": "Run up to eight transformations in order on one input.",
+    "ru": "Выполните до восьми преобразований подряд над одним текстом.",
+    "es": "Aplica hasta ocho transformaciones en orden.",
+    "de": "Führe bis zu acht Umwandlungen nacheinander aus.",
+    "fr": "Enchaînez jusqu’à huit transformations.",
+    "pt-BR": "Execute até oito transformações em ordem.",
+    "uk": "Виконайте до восьми послідовних перетворень.",
+    "zh-CN": "按顺序对输入执行最多八项转换。"
+  },
+  "addStep": {
+    "en": "Add step",
+    "ru": "Добавить шаг",
+    "es": "Añadir paso",
+    "de": "Schritt hinzufügen",
+    "fr": "Ajouter une étape",
+    "pt-BR": "Adicionar etapa",
+    "uk": "Додати крок",
+    "zh-CN": "添加步骤"
+  },
+  "runChain": {
+    "en": "Run chain",
+    "ru": "Запустить цепочку",
+    "es": "Ejecutar cadena",
+    "de": "Kette ausführen",
+    "fr": "Lancer la chaîne",
+    "pt-BR": "Executar cadeia",
+    "uk": "Запустити ланцюжок",
+    "zh-CN": "运行工具链"
+  },
+  "steps": {
+    "en": "Steps",
+    "ru": "Шаги",
+    "es": "Pasos",
+    "de": "Schritte",
+    "fr": "Étapes",
+    "pt-BR": "Etapas",
+    "uk": "Кроки",
+    "zh-CN": "步骤"
+  },
+  "stepNumber": {
+    "en": "Step {0}",
+    "ru": "Шаг {0}",
+    "es": "Paso {0}",
+    "de": "Schritt {0}",
+    "fr": "Étape {0}",
+    "pt-BR": "Etapa {0}",
+    "uk": "Крок {0}",
+    "zh-CN": "步骤 {0}"
+  },
+  "moveUp": {
+    "en": "Move up",
+    "ru": "Выше",
+    "es": "Subir",
+    "de": "Nach oben",
+    "fr": "Monter",
+    "pt-BR": "Mover para cima",
+    "uk": "Вгору",
+    "zh-CN": "上移"
+  },
+  "moveDown": {
+    "en": "Move down",
+    "ru": "Ниже",
+    "es": "Bajar",
+    "de": "Nach unten",
+    "fr": "Descendre",
+    "pt-BR": "Mover para baixo",
+    "uk": "Вниз",
+    "zh-CN": "下移"
+  },
+  "removeStep": {
+    "en": "Remove",
+    "ru": "Удалить",
+    "es": "Quitar",
+    "de": "Entfernen",
+    "fr": "Supprimer",
+    "pt-BR": "Remover",
+    "uk": "Видалити",
+    "zh-CN": "移除"
+  },
+  "chainDone": {
+    "en": "Completed {0} steps",
+    "ru": "Выполнено шагов: {0}",
+    "es": "Pasos completados: {0}",
+    "de": "{0} Schritte abgeschlossen",
+    "fr": "{0} étapes terminées",
+    "pt-BR": "{0} etapas concluídas",
+    "uk": "Виконано кроків: {0}",
+    "zh-CN": "已完成 {0} 步"
+  },
+  "chainFailed": {
+    "en": "Step {0} failed. Check the input and step order.",
+    "ru": "Ошибка в шаге {0}. Проверьте данные и порядок шагов.",
+    "es": "Falló el paso {0}. Revisa la entrada y el orden.",
+    "de": "Schritt {0} fehlgeschlagen. Eingabe und Reihenfolge prüfen.",
+    "fr": "Échec à l’étape {0}. Vérifiez les données et l’ordre.",
+    "pt-BR": "Falha na etapa {0}. Verifique a entrada e a ordem.",
+    "uk": "Помилка в кроці {0}. Перевірте дані й порядок.",
+    "zh-CN": "步骤 {0} 失败。请检查输入和顺序。"
+  },
+  "trimStep": {
+    "en": "Trim whitespace",
+    "ru": "Убрать пробелы по краям",
+    "es": "Recortar espacios",
+    "de": "Rand-Leerraum entfernen",
+    "fr": "Retirer les espaces aux extrémités",
+    "pt-BR": "Remover espaços nas extremidades",
+    "uk": "Прибрати пробіли по краях",
+    "zh-CN": "去除首尾空白"
+  },
+  "linesStep": {
+    "en": "Normalize line endings",
+    "ru": "Нормализовать переносы строк",
+    "es": "Normalizar saltos de línea",
+    "de": "Zeilenenden normalisieren",
+    "fr": "Normaliser les fins de ligne",
+    "pt-BR": "Normalizar quebras de linha",
+    "uk": "Нормалізувати переноси рядків",
+    "zh-CN": "规范换行符"
+  },
+  "bugReport": {
+    "en": "Bug Report Builder",
+    "ru": "Генератор баг-репортов",
+    "es": "Generador de informes",
+    "de": "Fehlerbericht-Generator",
+    "fr": "Générateur de rapports",
+    "pt-BR": "Gerador de relatórios",
+    "uk": "Генератор звітів про помилки",
+    "zh-CN": "错误报告生成器"
+  },
+  "bugDesc": {
+    "en": "Create a Markdown report. Common sensitive values are redacted automatically; nothing is submitted.",
+    "ru": "Создайте Markdown-отчёт. Типичные чувствительные данные скрываются автоматически; ничего не отправляется.",
+    "es": "Crea un informe Markdown. Los datos sensibles comunes se ocultan; no se envía nada.",
+    "de": "Markdown-Bericht erstellen. Gängige sensible Daten werden entfernt; nichts wird gesendet.",
+    "fr": "Créez un rapport Markdown. Les données sensibles courantes sont masquées ; rien n’est envoyé.",
+    "pt-BR": "Crie um relatório Markdown. Dados sensíveis comuns são ocultados; nada é enviado.",
+    "uk": "Створіть Markdown-звіт. Типові чутливі дані приховуються; нічого не надсилається.",
+    "zh-CN": "创建 Markdown 报告。常见敏感信息自动遮盖，不会发送任何内容。"
+  },
+  "reportTitle": {
+    "en": "Summary",
+    "ru": "Краткое описание",
+    "es": "Resumen",
+    "de": "Zusammenfassung",
+    "fr": "Résumé",
+    "pt-BR": "Resumo",
+    "uk": "Короткий опис",
+    "zh-CN": "概述"
+  },
+  "reportEnvironment": {
+    "en": "Environment",
+    "ru": "Окружение",
+    "es": "Entorno",
+    "de": "Umgebung",
+    "fr": "Environnement",
+    "pt-BR": "Ambiente",
+    "uk": "Середовище",
+    "zh-CN": "环境"
+  },
+  "reportRepro": {
+    "en": "Steps to reproduce",
+    "ru": "Шаги воспроизведения",
+    "es": "Pasos para reproducir",
+    "de": "Schritte zur Reproduktion",
+    "fr": "Étapes de reproduction",
+    "pt-BR": "Passos para reproduzir",
+    "uk": "Кроки відтворення",
+    "zh-CN": "复现步骤"
+  },
+  "reportExpected": {
+    "en": "Expected result",
+    "ru": "Ожидаемый результат",
+    "es": "Resultado esperado",
+    "de": "Erwartetes Ergebnis",
+    "fr": "Résultat attendu",
+    "pt-BR": "Resultado esperado",
+    "uk": "Очікуваний результат",
+    "zh-CN": "预期结果"
+  },
+  "reportActual": {
+    "en": "Actual result",
+    "ru": "Фактический результат",
+    "es": "Resultado real",
+    "de": "Tatsächliches Ergebnis",
+    "fr": "Résultat obtenu",
+    "pt-BR": "Resultado real",
+    "uk": "Фактичний результат",
+    "zh-CN": "实际结果"
+  },
+  "reportLogs": {
+    "en": "Logs (optional)",
+    "ru": "Логи (необязательно)",
+    "es": "Registros (opcional)",
+    "de": "Protokolle (optional)",
+    "fr": "Journaux (facultatif)",
+    "pt-BR": "Logs (opcional)",
+    "uk": "Журнали (необов’язково)",
+    "zh-CN": "日志（可选）"
+  },
+  "buildReport": {
+    "en": "Build report",
+    "ru": "Создать отчёт",
+    "es": "Crear informe",
+    "de": "Bericht erstellen",
+    "fr": "Créer le rapport",
+    "pt-BR": "Criar relatório",
+    "uk": "Створити звіт",
+    "zh-CN": "生成报告"
+  },
+  "reportDone": {
+    "en": "Report created · {0} values redacted",
+    "ru": "Отчёт создан · скрыто значений: {0}",
+    "es": "Informe creado · {0} valores ocultos",
+    "de": "Bericht erstellt · {0} Werte entfernt",
+    "fr": "Rapport créé · {0} valeurs masquées",
+    "pt-BR": "Relatório criado · {0} valores ocultados",
+    "uk": "Звіт створено · приховано значень: {0}",
+    "zh-CN": "报告已生成 · 已遮盖 {0} 项"
+  },
+  "portableDownload": {
+    "en": "Download offline HTML",
+    "ru": "Скачать офлайн HTML",
+    "es": "Descargar HTML sin conexión",
+    "de": "Offline-HTML herunterladen",
+    "fr": "Télécharger le HTML hors ligne",
+    "pt-BR": "Baixar HTML offline",
+    "uk": "Завантажити офлайн HTML",
+    "zh-CN": "下载离线 HTML"
+  },
+  "desktopDownload": {
+    "en": "Desktop downloads",
+    "ru": "Сборки для компьютера",
+    "es": "Descargas de escritorio",
+    "de": "Desktop-Downloads",
+    "fr": "Téléchargements bureau",
+    "pt-BR": "Downloads para desktop",
+    "uk": "Збірки для комп’ютера",
+    "zh-CN": "桌面版下载"
+  },
+  "portableReady": {
+    "en": "Self-contained offline edition",
+    "ru": "Автономная офлайн-версия",
+    "es": "Edición autónoma sin conexión",
+    "de": "Eigenständige Offline-Version",
+    "fr": "Édition autonome hors ligne",
+    "pt-BR": "Edição offline independente",
+    "uk": "Автономна офлайн-версія",
+    "zh-CN": "独立离线版本"
+  }
+};
+const errorMessages = {
+  "Input is limited to 250,000 characters.": {
+    "en": "Input is limited to 250,000 characters.",
+    "ru": "Ввод ограничен 250 000 символами.",
+    "es": "La entrada está limitada a 250 000 caracteres.",
+    "de": "Die Eingabe ist auf 250.000 Zeichen begrenzt.",
+    "fr": "L’entrée est limitée à 250 000 caractères.",
+    "pt-BR": "A entrada está limitada a 250.000 caracteres.",
+    "uk": "Введення обмежено 250 000 символами.",
+    "zh-CN": "输入内容最多为 250,000 个字符。"
+  },
+  "Choose an indentation of 0, 2 or 4.": {
+    "en": "Choose an indentation of 0, 2 or 4.",
+    "ru": "Выберите отступ 0, 2 или 4.",
+    "es": "Elige una sangría de 0, 2 o 4.",
+    "de": "Wähle einen Einzug von 0, 2 oder 4.",
+    "fr": "Choisissez un retrait de 0, 2 ou 4.",
+    "pt-BR": "Escolha um recuo de 0, 2 ou 4.",
+    "uk": "Виберіть відступ 0, 2 або 4.",
+    "zh-CN": "请选择 0、2 或 4 个空格的缩进。"
+  },
+  "Invalid Base64 alphabet.": {
+    "en": "Invalid Base64 alphabet.",
+    "ru": "Недопустимый алфавит Base64.",
+    "es": "Alfabeto Base64 no válido.",
+    "de": "Ungültiges Base64-Alphabet.",
+    "fr": "Alphabet Base64 invalide.",
+    "pt-BR": "Alfabeto Base64 inválido.",
+    "uk": "Недопустимий алфавіт Base64.",
+    "zh-CN": "Base64 字符集无效。"
+  },
+  "Invalid Base64 length or padding.": {
+    "en": "Invalid Base64 length or padding.",
+    "ru": "Некорректная длина или дополнение Base64.",
+    "es": "Longitud o relleno de Base64 no válidos.",
+    "de": "Ungültige Base64-Länge oder Auffüllung.",
+    "fr": "Longueur ou remplissage Base64 invalide.",
+    "pt-BR": "Comprimento ou preenchimento Base64 inválido.",
+    "uk": "Некоректна довжина або доповнення Base64.",
+    "zh-CN": "Base64 长度或填充无效。"
+  },
+  "Invalid Base64 trailing bits.": {
+    "en": "Invalid Base64 trailing bits.",
+    "ru": "Некорректные завершающие биты Base64.",
+    "es": "Bits finales de Base64 no válidos.",
+    "de": "Ungültige abschließende Base64-Bits.",
+    "fr": "Bits de fin Base64 invalides.",
+    "pt-BR": "Bits finais do Base64 inválidos.",
+    "uk": "Некоректні завершальні біти Base64.",
+    "zh-CN": "Base64 末尾位无效。"
+  },
+  "Decoded bytes are not valid UTF-8 text.": {
+    "en": "Decoded bytes are not valid UTF-8 text.",
+    "ru": "Декодированные байты не являются корректным UTF-8.",
+    "es": "Los bytes decodificados no son texto UTF-8 válido.",
+    "de": "Die dekodierten Bytes sind kein gültiger UTF-8-Text.",
+    "fr": "Les octets décodés ne constituent pas du texte UTF-8 valide.",
+    "pt-BR": "Os bytes decodificados não são texto UTF-8 válido.",
+    "uk": "Декодовані байти не є коректним текстом UTF-8.",
+    "zh-CN": "解码后的字节不是有效的 UTF-8 文本。"
+  },
+  "Secure randomness is unavailable. Use a modern browser over HTTPS.": {
+    "en": "Secure randomness is unavailable. Use a modern browser over HTTPS.",
+    "ru": "Защищённый генератор недоступен. Используйте современный браузер с HTTPS.",
+    "es": "La aleatoriedad segura no está disponible. Usa un navegador moderno mediante HTTPS.",
+    "de": "Sicherer Zufall ist nicht verfügbar. Verwende einen modernen Browser über HTTPS.",
+    "fr": "L’aléa sécurisé est indisponible. Utilisez un navigateur moderne sur HTTPS.",
+    "pt-BR": "Aleatoriedade segura indisponível. Use um navegador moderno via HTTPS.",
+    "uk": "Захищений генератор випадкових чисел недоступний. Використовуйте сучасний браузер через HTTPS.",
+    "zh-CN": "安全随机数不可用，请使用支持 HTTPS 的现代浏览器。"
+  },
+  "Password length must be between 12 and 128.": {
+    "en": "Password length must be between 12 and 128.",
+    "ru": "Длина пароля должна быть от 12 до 128.",
+    "es": "La contraseña debe tener entre 12 y 128 caracteres.",
+    "de": "Die Passwortlänge muss zwischen 12 und 128 liegen.",
+    "fr": "Le mot de passe doit comporter entre 12 et 128 caractères.",
+    "pt-BR": "A senha deve ter entre 12 e 128 caracteres.",
+    "uk": "Довжина пароля має бути від 12 до 128 символів.",
+    "zh-CN": "密码长度必须为 12 到 128 个字符。"
+  },
+  "Select at least one valid character group.": {
+    "en": "Select at least one valid character group.",
+    "ru": "Выберите хотя бы один набор символов.",
+    "es": "Selecciona al menos un grupo de caracteres válido.",
+    "de": "Wähle mindestens eine gültige Zeichengruppe.",
+    "fr": "Sélectionnez au moins un groupe de caractères valide.",
+    "pt-BR": "Selecione pelo menos um grupo de caracteres válido.",
+    "uk": "Виберіть хоча б одну допустиму групу символів.",
+    "zh-CN": "请至少选择一组有效字符。"
+  },
+  "Enter #RGB, #RRGGBB or rgb(0, 128, 255).": {
+    "en": "Enter #RGB, #RRGGBB or rgb(0, 128, 255).",
+    "ru": "Введите #RGB, #RRGGBB или rgb(0, 128, 255).",
+    "es": "Introduce #RGB, #RRGGBB o rgb(0, 128, 255).",
+    "de": "Gib #RGB, #RRGGBB oder rgb(0, 128, 255) ein.",
+    "fr": "Saisissez #RGB, #RRGGBB ou rgb(0, 128, 255).",
+    "pt-BR": "Digite #RGB, #RRGGBB ou rgb(0, 128, 255).",
+    "uk": "Введіть #RGB, #RRGGBB або rgb(0, 128, 255).",
+    "zh-CN": "请输入 #RGB、#RRGGBB 或 rgb(0, 128, 255)。"
+  },
+  "RGB channels must be between 0 and 255.": {
+    "en": "RGB channels must be between 0 and 255.",
+    "ru": "Значения RGB должны быть от 0 до 255.",
+    "es": "Los canales RGB deben estar entre 0 y 255.",
+    "de": "RGB-Kanäle müssen zwischen 0 und 255 liegen.",
+    "fr": "Les composantes RGB doivent être comprises entre 0 et 255.",
+    "pt-BR": "Os canais RGB devem estar entre 0 e 255.",
+    "uk": "Канали RGB мають бути в межах від 0 до 255.",
+    "zh-CN": "RGB 通道值必须在 0 到 255 之间。"
+  },
+  "Compare up to 1,000 lines per input.": {
+    "en": "Compare up to 1,000 lines per input.",
+    "ru": "До 1 000 строк в каждом поле.",
+    "es": "Compara hasta 1000 líneas por entrada.",
+    "de": "Vergleiche bis zu 1.000 Zeilen pro Eingabe.",
+    "fr": "Comparez jusqu’à 1 000 lignes par entrée.",
+    "pt-BR": "Compare até 1.000 linhas por entrada.",
+    "uk": "Порівнюйте до 1 000 рядків у кожному полі.",
+    "zh-CN": "每段文本最多可对比 1,000 行。"
+  },
+  "Choose between 1 and 50 UUIDs.": {
+    "en": "Choose between 1 and 50 UUIDs.",
+    "ru": "Выберите от 1 до 50 UUID.",
+    "es": "Elige entre 1 y 50 UUID.",
+    "de": "Wähle zwischen 1 und 50 UUIDs.",
+    "fr": "Choisissez entre 1 et 50 UUID.",
+    "pt-BR": "Escolha entre 1 e 50 UUIDs.",
+    "uk": "Виберіть від 1 до 50 UUID.",
+    "zh-CN": "请选择 1 到 50 个 UUID。"
+  },
+  "Input contains invalid Unicode.": {
+    "en": "Input contains invalid Unicode.",
+    "ru": "Ввод содержит некорректные символы Unicode.",
+    "es": "La entrada contiene Unicode no válido.",
+    "de": "Die Eingabe enthält ungültiges Unicode.",
+    "fr": "L’entrée contient de l’Unicode invalide.",
+    "pt-BR": "A entrada contém Unicode inválido.",
+    "uk": "Введення містить некоректні символи Unicode.",
+    "zh-CN": "输入包含无效的 Unicode 字符。"
+  },
+  "Invalid percent encoding or UTF-8.": {
+    "en": "Invalid percent encoding or UTF-8.",
+    "ru": "Некорректное percent-encoding или UTF-8.",
+    "es": "Codificación porcentual o UTF-8 no válidos.",
+    "de": "Ungültige Prozentkodierung oder ungültiges UTF-8.",
+    "fr": "Encodage en pourcentage ou UTF-8 invalide.",
+    "pt-BR": "Codificação percentual ou UTF-8 inválido.",
+    "uk": "Некоректне відсоткове кодування або UTF-8.",
+    "zh-CN": "百分号编码或 UTF-8 无效。"
+  },
+  "Enter a three-part compact JWT (header.payload.signature).": {
+    "en": "Enter a three-part compact JWT (header.payload.signature).",
+    "ru": "Введите JWT из трёх частей (header.payload.signature).",
+    "es": "Introduce un JWT compacto de tres partes (header.payload.signature).",
+    "de": "Gib ein dreiteiliges kompaktes JWT ein (header.payload.signature).",
+    "fr": "Saisissez un JWT compact en trois parties (header.payload.signature).",
+    "pt-BR": "Digite um JWT compacto de três partes (header.payload.signature).",
+    "uk": "Введіть компактний JWT із трьох частин (header.payload.signature).",
+    "zh-CN": "请输入由三部分组成的紧凑格式 JWT（header.payload.signature）。"
+  },
+  "JWT header or payload is not a valid JSON object.": {
+    "en": "JWT header or payload is not a valid JSON object.",
+    "ru": "Заголовок или полезная нагрузка JWT не являются корректным объектом JSON.",
+    "es": "La cabecera o la carga útil del JWT no es un objeto JSON válido.",
+    "de": "Der JWT-Header oder die Nutzdaten sind kein gültiges JSON-Objekt.",
+    "fr": "L’en-tête ou la charge utile du JWT n’est pas un objet JSON valide.",
+    "pt-BR": "O cabeçalho ou a carga útil do JWT não é um objeto JSON válido.",
+    "uk": "Заголовок або корисне навантаження JWT не є коректним об’єктом JSON.",
+    "zh-CN": "JWT 标头或载荷不是有效的 JSON 对象。"
+  },
+  "Choose seconds or milliseconds.": {
+    "en": "Choose seconds or milliseconds.",
+    "ru": "Выберите секунды или миллисекунды.",
+    "es": "Elige segundos o milisegundos.",
+    "de": "Wähle Sekunden oder Millisekunden.",
+    "fr": "Choisissez les secondes ou les millisecondes.",
+    "pt-BR": "Escolha segundos ou milissegundos.",
+    "uk": "Виберіть секунди або мілісекунди.",
+    "zh-CN": "请选择秒或毫秒。"
+  },
+  "Enter an integer timestamp or seconds with up to 3 decimal places.": {
+    "en": "Enter an integer timestamp or seconds with up to 3 decimal places.",
+    "ru": "Введите целую метку времени или секунды с точностью до 3 знаков.",
+    "es": "Introduce una marca de tiempo entera o segundos con hasta 3 decimales.",
+    "de": "Gib einen ganzzahligen Zeitstempel oder Sekunden mit bis zu drei Nachkommastellen ein.",
+    "fr": "Saisissez un horodatage entier ou des secondes avec jusqu’à 3 décimales.",
+    "pt-BR": "Digite um timestamp inteiro ou segundos com até três casas decimais.",
+    "uk": "Введіть цілу мітку часу або секунди з точністю до трьох десяткових знаків.",
+    "zh-CN": "请输入整数时间戳或最多有三位小数的秒数。"
+  },
+  "Timestamp is outside the supported date range.": {
+    "en": "Timestamp is outside the supported date range.",
+    "ru": "Метка времени вне допустимого диапазона.",
+    "es": "La marca de tiempo está fuera del intervalo de fechas admitido.",
+    "de": "Der Zeitstempel liegt außerhalb des unterstützten Datumsbereichs.",
+    "fr": "L’horodatage est hors de la plage de dates prise en charge.",
+    "pt-BR": "O timestamp está fora do intervalo de datas compatível.",
+    "uk": "Мітка часу поза підтримуваним діапазоном дат.",
+    "zh-CN": "时间戳超出支持的日期范围。"
+  },
+  "Enter an ISO date with timezone, e.g. 2027-01-01T00:00:00Z.": {
+    "en": "Enter an ISO date with timezone, e.g. 2027-01-01T00:00:00Z.",
+    "ru": "Введите дату ISO с часовым поясом, например 2027-01-01T00:00:00Z.",
+    "es": "Introduce una fecha ISO con zona horaria, por ejemplo, 2027-01-01T00:00:00Z.",
+    "de": "Gib ein ISO-Datum mit Zeitzone ein, z. B. 2027-01-01T00:00:00Z.",
+    "fr": "Saisissez une date ISO avec fuseau horaire, p. ex. 2027-01-01T00:00:00Z.",
+    "pt-BR": "Digite uma data ISO com fuso horário, por exemplo, 2027-01-01T00:00:00Z.",
+    "uk": "Введіть дату ISO з часовим поясом, наприклад 2027-01-01T00:00:00Z.",
+    "zh-CN": "请输入包含时区的 ISO 日期，例如 2027-01-01T00:00:00Z。"
+  },
+  "Invalid ISO calendar date or time.": {
+    "en": "Invalid ISO calendar date or time.",
+    "ru": "Некорректная дата или время ISO.",
+    "es": "Fecha u hora ISO no válida.",
+    "de": "Ungültiges ISO-Kalenderdatum oder ungültige Uhrzeit.",
+    "fr": "Date ou heure ISO invalide.",
+    "pt-BR": "Data ou hora ISO inválida.",
+    "uk": "Некоректна дата або час ISO.",
+    "zh-CN": "ISO 日期或时间无效。"
+  }
+};
+
+function isSupportedLanguage(language) {
+  return typeof language === 'string' && SUPPORTED_LANGUAGES.includes(language);
+}
+
+// Match exact locale first, then the base language (e.g. es-MX → es).
+function detectLanguage(preferences) {
+  const values = Array.isArray(preferences) ? preferences : [preferences];
+  for (const value of values) {
+    if (typeof value !== 'string') continue;
+    const candidate = value.toLowerCase().replace(/_/g, '-');
+    const exact = SUPPORTED_LANGUAGES.find(code => code.toLowerCase() === candidate);
+    if (exact) return exact;
+    const base = candidate.split('-')[0];
+    const compatible = SUPPORTED_LANGUAGES.find(code => code.toLowerCase().split('-')[0] === base);
+    if (compatible) return compatible;
+  }
+  return 'en';
+}
+
+function translate(lang, key, ...args) {
+  const item = Object.hasOwn(messages, key) ? messages[key] : null;
+  if (!item) return key;
+  return (Object.hasOwn(item, lang) ? item[lang] : item.en).replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)] ?? ''));
+}
+function translateError(lang, message) {
+  const item = Object.hasOwn(errorMessages, message) ? errorMessages[message] : null;
+  return item ? (Object.hasOwn(item, lang) ? item[lang] : item.en) : translate(lang, 'unknownError');
+}
+
+const WORKFLOW_LIMIT = 250000;
+function boundedText(value) {
+  if (typeof value !== 'string' || value.length > WORKFLOW_LIMIT) throw new Error('Input is limited to 250,000 characters.');
+  return value;
+}
+function redactText(input, options = {}) {
+  let text = boundedText(input);
+  const counts = { secrets: 0, email: 0, ip: 0, cards: 0 };
+  const mask = (key, value) => {
+    counts[key]++;
+    return '[REDACTED_' + value + ']';
+  };
+  if (options.secrets !== false) {
+    const secret = () => mask('secrets', 'SECRET');
+    text = text.replace(/-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----[\s\S]*?-----END \1-----/g, secret);
+    text = text.replace(/\b(Bearer\s+)[A-Za-z0-9._~+\/=-]+/gi, (_, prefix) => prefix + secret());
+    text = text.replace(/(\b(?:password|passwd|pwd|secret|api[-_]?key|access[-_]?token|refresh[-_]?token|client[-_]?secret|auth[-_]?token|token)\b["']?\s*[:=]\s*)(?:"((?:\\.|[^"\\\r\n])*)"|'((?:\\.|[^'\\\r\n])*)'|([^\s,;&<>"'\[\]{}]+))/gi, (whole, prefix, double, single, bare) => {
+      const value = double ?? single ?? bare;
+      if (!value || /^\[REDACTED_[A-Z]+\]$/.test(value)) return whole;
+      const quote = double !== undefined ? '"' : single !== undefined ? "'" : '';
+      return prefix + quote + secret() + quote;
+    });
+    text = text.replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g, secret);
+    text = text.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, secret);
+  }
+  if (options.email !== false) text = text.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,63}\b/gi, () => mask('email', 'EMAIL'));
+  if (options.ip !== false) text = text.replace(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g, value => value.split('.').every(part => Number(part) <= 255) ? mask('ip', 'IP') : value);
+  if (options.cards !== false) text = text.replace(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g, value => {
+    const digits = value.replace(/\D/g, '');
+    let sum = 0;
+    for (let i = 0; i < digits.length; i++) {
+      let n = Number(digits[digits.length - i - 1]);
+      if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+    }
+    return sum % 10 === 0 && !/^(\d)\1+$/.test(digits) ? mask('cards','CARD') : value;
+  });
+  return { text, counts, total: Object.values(counts).reduce((a,b) => a+b, 0) };
+}
+
+const CHAIN_FUNCTIONS = Object.freeze({
+  'json.format': text => formatJson(text, 2),
+  'json.minify': text => formatJson(text, 0),
+  'base64.encode': text => encodeBase64(text),
+  'base64.decode': decodeBase64,
+  'url.encode': text => encodeUrlComponent(text, false),
+  'url.decode': text => decodeUrlComponent(text, false),
+  'jwt.inspect': text => JSON.stringify(decodeJwt(text), null, 2),
+  'redact': text => redactText(text).text,
+  'trim': text => text.trim(),
+  'lines': text => text.replace(/\r\n?/g, '\n')
+});
+const CHAIN_STEPS = Object.freeze(Object.keys(CHAIN_FUNCTIONS));
+function runChain(input, steps) {
+  let result = boundedText(input);
+  if (!Array.isArray(steps) || steps.length < 1 || steps.length > 8 || steps.some(step => !Object.hasOwn(CHAIN_FUNCTIONS, step))) throw new Error('Invalid chain.');
+  for (let i = 0; i < steps.length; i++) {
+    try { result = boundedText(CHAIN_FUNCTIONS[steps[i]](result)); }
+    catch { const error = new Error('Chain step failed.'); error.step = i + 1; throw error; }
+  }
+  return result;
+}
+const REPORT_FIELDS = Object.freeze(['title','environment','repro','expected','actual','logs']);
+function makeBugReport(fields, headings = {}) {
+  let total = 0, size = 0;
+  const sanitized = REPORT_FIELDS.map(key => {
+    const value = boundedText(fields[key] ?? '');
+    size += value.length;
+    if (size > WORKFLOW_LIMIT) throw new Error('Input is limited to 250,000 characters.');
+    const result = redactText(value);
+    total += result.total;
+    // Indented blocks keep logs and arbitrary pasted Markdown inert.
+    return '## ' + (headings[key] ?? key) + '\n\n' + (result.text.trim() ? result.text.replace(/\r\n?/g, '\n').split('\n').map(line => '    ' + line).join('\n') : '—');
+  });
+  return { text: sanitized.join('\n\n') + '\n', total };
+}
+
+const $ = id => document.getElementById(id);
+const panels = [...document.querySelectorAll('.panel')];
+const navigation = [...document.querySelectorAll('[data-tool]')];
+const maxInput = 250000;
+const statuses = new WeakMap();
+let language = detectLanguage(navigator.languages?.length ? navigator.languages : navigator.language);
+try {
+  const saved = localStorage.getItem('pushoff-language');
+  if (isSupportedLanguage(saved)) language = saved;
+} catch { /* Storage may be disabled; language still works for this tab. */ }
+const t = (key, ...args) => translate(language, key, ...args);
+let offlineState = 'offlineCheck';
+
+function renderStatus(panel) {
+  const state = statuses.get(panel);
+  const status = panel.querySelector('.status');
+  status.textContent = !state ? '' : state.errorMessage
+    ? translateError(language, state.errorMessage) : t(state.key, ...state.args);
+  status.classList.toggle('error', Boolean(state?.error));
+}
+function setStatus(panel, key, args = [], error = false) {
+  if (!key) statuses.delete(panel);
+  else statuses.set(panel, { key, args, error });
+  renderStatus(panel);
+}
+function setError(panel, error, tool) {
+  if (tool === 'json' && error instanceof SyntaxError) setStatus(panel, 'invalidJson', [], true);
+  else {
+    statuses.set(panel, { error: true, errorMessage: error instanceof URIError ? 'Input contains invalid Unicode.' : (error instanceof Error && error.message ? error.message : 'Something went wrong.') });
+    renderStatus(panel);
+  }
+}
+function outputElement(tool) { return $(tool + '-output'); }
+
+function readText(id) {
+  const text = $(id).value;
+  if (text.length > maxInput) throw new Error('Input is limited to 250,000 characters.');
+  return text;
+}
+
+function clearResult(tool) {
+  const panel = $('panel-' + tool);
+  if (tool === 'diff') {
+    outputElement(tool).textContent = t('diffPlaceholder');
+    delete outputElement(tool).dataset.result;
+  } else outputElement(tool).value = '';
+  if (tool === 'color') {
+    $('color-swatch').style.removeProperty('background-color');
+    delete $('color-swatch').dataset.color;
+    $('color-swatch').setAttribute('aria-label', t('noColor'));
+  }
+  panel.querySelector('[data-action="copy"]').disabled = true;
+  setStatus(panel, '');
+}
+
+function showText(tool, value, key, args = []) {
+  const panel = $('panel-' + tool);
+  outputElement(tool).value = value;
+  panel.querySelector('[data-action="copy"]').disabled = false;
+  setStatus(panel, key, args);
+}
+
+function showDiff(result) {
+  const panel = $('panel-diff');
+  const output = outputElement('diff');
+  const prefixes = { same: '  ', added: '+ ', removed: '− ' };
+  const fragment = document.createDocumentFragment();
+  for (const line of result.lines) {
+    const span = document.createElement('span');
+    span.className = line.type;
+    span.textContent = prefixes[line.type] + line.text;
+    fragment.append(span);
+  }
+  output.replaceChildren(fragment);
+  if (!result.lines.length) output.textContent = t('emptyDiff');
+  output.dataset.result = result.lines.map(line => prefixes[line.type] + line.text).join('\n');
+  panel.querySelector('[data-action="copy"]').disabled = !result.lines.length;
+  setStatus(panel, 'diffStatus', [result.added, result.removed]);
+}
+
+let selectedSteps = ['base64.decode', 'json.format'];
+const stepLabels = {
+  'json.format': ['json','format'], 'json.minify': ['json','minify'],
+  'base64.encode': ['base64','encode'], 'base64.decode': ['base64','decode'],
+  'url.encode': ['url','encode'], 'url.decode': ['url','decode'],
+  'jwt.inspect': ['jwt'], redact: ['privacyTool'], trim: ['trimStep'], lines: ['linesStep']
+};
+const reportLabels = { title:'reportTitle', environment:'reportEnvironment', repro:'reportRepro', expected:'reportExpected', actual:'reportActual', logs:'reportLogs' };
+function renderChainSteps() {
+  const container = $('chain-steps');
+  const fragment = document.createDocumentFragment();
+  selectedSteps.forEach((value, index) => {
+    const row = document.createElement('div');
+    row.className = 'chain-row';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', t('stepNumber', index + 1));
+    for (const step of CHAIN_STEPS) {
+      const option = document.createElement('option');
+      option.value = step;
+      option.textContent = stepLabels[step].map(key => t(key)).join(' · ');
+      select.append(option);
+    }
+    select.value = value;
+    select.addEventListener('change', () => { selectedSteps[index] = select.value; clearResult('chain'); });
+    const controls = document.createElement('div');
+    controls.className = 'chain-controls';
+    for (const [key, symbol, disabled, change] of [
+      ['moveUp','↑',index === 0, () => { [selectedSteps[index-1], selectedSteps[index]] = [selectedSteps[index], selectedSteps[index-1]]; }],
+      ['moveDown','↓',index === selectedSteps.length-1, () => { [selectedSteps[index+1], selectedSteps[index]] = [selectedSteps[index], selectedSteps[index+1]]; }],
+      ['removeStep','×',selectedSteps.length === 1, () => { selectedSteps.splice(index,1); }]
+    ]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = symbol; b.title = t(key); b.setAttribute('aria-label', t(key) + ': ' + t('stepNumber', index+1)); b.disabled = disabled;
+      b.addEventListener('click', () => { change(); clearResult('chain'); renderChainSteps(); });
+      controls.append(b);
+    }
+    row.append(select, controls); fragment.append(row);
+  });
+  container.replaceChildren(fragment);
+  $('panel-chain').querySelector('[data-action="add-step"]').disabled = selectedSteps.length >= 8;
+}
+
+function run(tool, action = 'submit') {
+  const panel = $('panel-' + tool);
+  clearResult(tool);
+  try {
+    switch (tool) {
+      case 'json': {
+        const indent = action === 'minify' ? 0 : Number($('json-indent').value);
+        const result = formatJson(readText('json-input'), indent);
+        showText(tool, result, 'validJson', [result.length]);
+        break;
+      }
+      case 'base64': {
+        const input = readText('base64-input');
+        const result = action === 'decode' ? decodeBase64(input) : encodeBase64(input, $('base64-url').checked);
+        showText(tool, result, action === 'decode' ? 'decoded' : 'encoded', [result.length]);
+        break;
+      }
+      case 'uuid': {
+        const count = Number($('uuid-count').value);
+        if (!Number.isInteger(count) || count < 1 || count > 50) throw new Error('Choose between 1 and 50 UUIDs.');
+        showText(tool, Array.from({ length: count }, () => generateUUID()).join('\n'), 'uuidGenerated', [count]);
+        break;
+      }
+      case 'password': {
+        const groups = [...panel.querySelectorAll('input[name="groups"]:checked')].map(input => input.value);
+        const result = generatePassword(Number($('password-length').value), groups);
+        showText(tool, result, 'passwordGenerated', [result.length]);
+        break;
+      }
+      case 'diff':
+        showDiff(diffLines(readText('diff-before'), readText('diff-after')));
+        break;
+      case 'color': {
+        const color = convertColor(readText('color-input'));
+        $('color-swatch').style.backgroundColor = color.hex;
+        $('color-swatch').dataset.color = color.hex;
+        $('color-swatch').setAttribute('aria-label', t('colorPreview', color.hex));
+        showText(tool, [color.hex, color.rgb, color.hsl].join('\n'), 'colorConverted');
+        break;
+      }
+      case 'jwt': {
+        const token = decodeJwt(readText('jwt-input'));
+        showText(tool, JSON.stringify(token, null, 2), 'jwtDecoded');
+        break;
+      }
+      case 'url': {
+        const input = readText('url-input'), formMode = $('url-form').checked;
+        const result = action === 'decode' ? decodeUrlComponent(input, formMode) : encodeUrlComponent(input, formMode);
+        showText(tool, result, action === 'decode' ? 'decoded' : 'encoded', [result.length]);
+        break;
+      }
+      case 'unix': {
+        const input = readText('unix-input'), unit = $('unix-unit').value;
+        const result = action === 'to-unix' ? isoToUnix(input, unit) : unixToIso(input, unit);
+        showText(tool, result, 'unixConverted');
+        break;
+      }
+      case 'privacy': {
+        const options = Object.fromEntries(['secrets','email','ip','cards'].map(key => [key, $('privacy-'+key).checked]));
+        const result = redactText(readText('privacy-input'), options);
+        showText(tool, result.text, 'redactStatus', [result.total, ...Object.values(result.counts)]);
+        break;
+      }
+      case 'chain': {
+        const result = runChain(readText('chain-input'), selectedSteps);
+        showText(tool, result, 'chainDone', [selectedSteps.length]);
+        break;
+      }
+      case 'report': {
+        const fields = Object.fromEntries(REPORT_FIELDS.map(key => [key, readText('report-'+key)]));
+        const headings = Object.fromEntries(REPORT_FIELDS.map(key => [key,t(reportLabels[key])]));
+        const result = makeBugReport(fields, headings);
+        showText(tool, result.text, 'reportDone', [result.total]);
+        break;
+      }
+      default: throw new Error('Unknown tool.');
+    }
+  } catch (error) {
+    if (tool === 'chain' && error.step) setStatus(panel, 'chainFailed', [error.step], true);
+    else setError(panel, error, tool);
+  }
+}
+
+function selectTool(tool) {
+  for (const panel of panels) panel.hidden = panel.id !== 'panel-' + tool;
+  for (const button of navigation) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
+}
+for (const button of navigation) button.addEventListener('click', () => selectTool(button.dataset.tool));
+
+function example(tool) {
+  switch (tool) {
+    case 'json': $('json-input').value = '{"project":"PushOff","openSource":true,"tools":["JSON","Base64","UUID"]}'; break;
+    case 'base64': $('base64-input').value = 'Hello, world! Привет! 🌍'; break;
+    case 'diff':
+      $('diff-before').value = 'name: PushOff\nversion: 0.1.0\nstatus: draft';
+      $('diff-after').value = 'name: PushOff\nversion: 0.2.0\nstatus: published';
+      break;
+    case 'color': $('color-input').value = '#70E2AE'; break;
+    case 'jwt':
+      // An intentionally fabricated example, not a valid signed token.
+      $('jwt-input').value = [encodeBase64('{"alg":"HS256","typ":"JWT"}', true), encodeBase64('{"sub":"example","name":"Demo"}', true), 'AA'].join('.');
+      break;
+    case 'url': $('url-input').value = 'hello world / Привет + ?'; break;
+    case 'unix': $('unix-input').value = $('unix-unit').value === 'seconds' ? '1700000000.123' : '1700000000123'; break;
+    case 'privacy': $('privacy-input').value = 'email=demo@example.test\npassword=example-only\nServer: 192.0.2.1\nAuthorization: Bearer synthetic-token'; break;
+    case 'chain':
+      selectedSteps = ['base64.decode','json.format','redact'];
+      $('chain-input').value = encodeBase64('{"email":"demo@example.test","status":"failed"}');
+      renderChainSteps(); break;
+    case 'report':
+      for (const [key,value] of Object.entries({title:'Example request fails',environment:'Toolkit demo',repro:'1. Open example\n2. Run request',expected:'Success',actual:'Timeout',logs:'email=demo@example.test\npassword=example-only'})) $('report-'+key).value = value;
+      break;
+    default: return;
+  }
+  run(tool);
+}
+
+async function copyResult(tool) {
+  const panel = $('panel-' + tool);
+  const output = outputElement(tool);
+  const text = tool === 'diff' ? output.dataset.result : output.value;
+  if (text == null) return;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    setStatus(panel, 'copied');
+  } catch {
+    output.focus();
+    if (tool === 'diff') {
+      const selection = window.getSelection();
+      if (selection) {
+        const range = document.createRange();
+        range.selectNodeContents(output);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    } else output.select();
+    setStatus(panel, 'manualCopy', [], true);
+  }
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('pageTitle');
+  $('language').value = language;
+  for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
+  for (const element of document.querySelectorAll('[data-i18n-placeholder]')) element.placeholder = t(element.dataset.i18nPlaceholder);
+  for (const element of document.querySelectorAll('[data-i18n-aria]')) element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  for (const panel of panels) renderStatus(panel);
+  const diff = outputElement('diff');
+  if (diff.dataset.result == null) diff.textContent = t('diffPlaceholder');
+  else if (diff.dataset.result === '') diff.textContent = t('emptyDiff');
+  const swatch = $('color-swatch');
+  swatch.setAttribute('aria-label', swatch.dataset.color ? t('colorPreview', swatch.dataset.color) : t('noColor'));
+  $('offline-status').textContent = t(offlineState);
+  renderChainSteps();
+}
+$('language').addEventListener('change', () => {
+  language = isSupportedLanguage($('language').value) ? $('language').value : 'en';
+  try { localStorage.setItem('pushoff-language', language); } catch { /* Optional preference only. */ }
+  applyLanguage();
+});
+
+for (const panel of panels) {
+  const tool = panel.id.slice('panel-'.length);
+  const form = panel.querySelector('form');
+  form.addEventListener('submit', event => { event.preventDefault(); run(tool); });
+  form.addEventListener('input', event => {
+    if (event.target !== outputElement(tool)) clearResult(tool);
+  });
+  panel.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    switch (button.dataset.action) {
+      case 'example': example(tool); break;
+      case 'minify': run(tool, 'minify'); break;
+      case 'decode': run(tool, 'decode'); break;
+      case 'to-unix': run(tool, 'to-unix'); break;
+      case 'now':
+        $('unix-input').value = isoToUnix(new Date().toISOString(), $('unix-unit').value);
+        run(tool);
+        break;
+      case 'copy': void copyResult(tool); break;
+      case 'swap':
+        if (!panel.querySelector('[data-action="copy"]').disabled) {
+          $(tool + '-input').value = outputElement(tool).value;
+          clearResult(tool);
+          $(tool + '-input').focus();
+        }
+        break;
+      case 'add-step':
+        if (selectedSteps.length < 8) { selectedSteps.push('trim'); clearResult(tool); renderChainSteps(); }
+        break;
+      case 'clear':
+        form.reset();
+        if (tool === 'chain') { selectedSteps = ['base64.decode','json.format']; renderChainSteps(); }
+        clearResult(tool);
+        break;
+    }
+  });
+}
+
+function updateOfflineState(key) {
+  offlineState = key;
+  $('offline-status').textContent = t(key);
+  $('offline-status').dataset.state = key;
+}
+async function prepareOffline() {
+  if (document.documentElement.dataset.portable === 'true') { updateOfflineState('portableReady'); return; }
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    updateOfflineState('offlineUnavailable');
+    return;
+  }
+  try {
+    const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    const check = () => {
+      if (registration.waiting && navigator.serviceWorker.controller) updateOfflineState('offlineUpdate');
+      else if (registration.active) updateOfflineState('offlineReady');
+    };
+    const watch = () => {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant' && !registration.active) updateOfflineState('offlineUnavailable');
+        else check();
+      });
+    };
+    registration.addEventListener('updatefound', watch);
+    watch();
+    check();
+    await navigator.serviceWorker.ready;
+    check();
+  } catch { updateOfflineState('offlineUnavailable'); }
+}
+applyLanguage();
+void prepareOffline();
+</script>
+</body>
+</html>
